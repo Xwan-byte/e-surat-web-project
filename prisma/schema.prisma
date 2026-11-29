@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum LetterCategory {
+  izin_kegiatan
+  peminjaman_ruangan
+  peminjaman_barang
+  undangan
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  letters Letter[]
+
+  @@map("users")
+}
+
+model Signatory {
+  id        String   @id @default(cuid())
+  roleKey   String   @unique @map("role_key")
+  title     String
+  name      String
+  idLabel   String   @map("id_label") // "NIM" atau "NIK"
+  idNumber  String   @map("id_number")
+  sortOrder Int      @default(0) @map("sort_order")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("signatories")
+}
+
+model LetterheadSetting {
+  id           String   @id @default("default")
+  university   String   @default("UNIVERSITAS AKPRIND INDONESIA")
+  faculty      String   @default("FAKULTAS SAINS DAN TEKNOLOGI INFORMASI")
+  department   String   @default("PROGRAM STUDI REKAYASA SISTEM KOMPUTER")
+  organization String   @default("HIMPUNAN MAHASISWA REKAYASA SISTEM KOMPUTER")
+  email        String   @default("himakom.akprind@gmail.com")
+  city         String   @default("Yogyakarta")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("letterhead_settings")
+}
+
+model Letter {
+  id             String         @id @default(cuid())
+  category       LetterCategory
+  letterNumber   String         @unique @map("letter_number")
+  sequenceNumber Int            @map("sequence_number")
+  unitCode       String         @map("unit_code")
+  letterDate     DateTime       @map("letter_date")
+  attachment     String         @default("-")
+  subject        String
+  recipient      String
+  activityName   String         @map("activity_name")
+  activityDate   DateTime       @map("activity_date")
+  activityTime   String         @map("activity_time")
+  activityPlace  String         @map("activity_place")
+  payload        Json           @default("{}")
+  signatoriesSnapshot Json?     @map("signatories_snapshot")
+  createdById    String         @map("created_by_id")
+  createdBy      User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@index([letterDate])
+  @@index([activityName])
+  @@map("letters")
+}
