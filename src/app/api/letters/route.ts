@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "@/lib/auth";
+import { getActiveSession } from "@/lib/auth-server";
 import { sanitizeText } from "@/lib/sanitize";
 import {
   letterCategoryEnum,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/letters/server-data";
 
 export async function GET(request: Request) {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "motion/react";
+import { FadeIn, MotionCard } from "@/components/ui/motion-primitives";
 import { Save, Loader2, Users, Building, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
 import type {
@@ -13,6 +15,7 @@ import type {
 interface SettingsClientProps {
   initialSignatories: SignatoryMap;
   initialLetterhead: LetterheadData;
+  isAdmin: boolean;
 }
 
 const ROLE_ORDER: Array<{ key: SignatoryRoleKey; label: string }> = [
@@ -25,6 +28,7 @@ const ROLE_ORDER: Array<{ key: SignatoryRoleKey; label: string }> = [
 export function SettingsClient({
   initialSignatories,
   initialLetterhead,
+  isAdmin,
 }: SettingsClientProps) {
   const { toast } = useToast();
   const [signatories, setSignatories] =
@@ -88,44 +92,56 @@ export function SettingsClient({
     }
   }
 
+  const inputClass =
+    "w-full rounded-lg border border-[#D9D1C3] bg-white px-3 py-2 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E]";
+
   return (
+    <FadeIn>
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#DDD5C7] pb-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#24201B]">
             Pengaturan Penandatangan & Kop Surat
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#6B6257]">
             Perbarui data pejabat penandatangan tiap pergantian periode
             kepengurusan atau sesuaikan teks kop surat organisasi.
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
-        >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
-          Simpan Pengaturan
-        </button>
+        {isAdmin ? (
+          <motion.button
+            type="submit"
+            disabled={saving}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#232F3E] px-5 py-2.5 text-sm font-semibold text-[#FCFBF8] transition-colors hover:bg-[#19222E] disabled:opacity-60"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            Simpan Pengaturan
+          </motion.button>
+        ) : (
+          <span className="inline-flex items-center rounded-lg border border-[#D9D1C3] bg-[#F5F1E8] px-3 py-2 text-xs font-semibold text-[#6B6257]">
+            Mode Baca (Khusus Admin untuk Mengubah)
+          </span>
+        )}
       </div>
 
       {/* Penandatangan Section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="mb-5 flex items-center gap-2.5 border-b border-slate-100 pb-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-            <Users className="h-5 w-5" />
+      <section className="rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-6 shadow-xs">
+        <div className="mb-5 flex items-center gap-3 border-b border-[#EAE3D6] pb-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D9D1C3] bg-[#F5F1E8] text-[#232F3E]">
+            <Users className="h-5 w-5 text-[#7A6030]" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="font-display text-base font-bold text-[#24201B]">
               Daftar Pejabat Penandatangan
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6B6257]">
               Data ini otomatis tampil di blok tanda tangan seluruh kategori
               surat.
             </p>
@@ -136,35 +152,35 @@ export function SettingsClient({
           {ROLE_ORDER.map(({ key, label }) => {
             const sig = signatories[key];
             return (
-              <div
+              <MotionCard
                 key={key}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                className="rounded-xl border border-[#DDD5C7] bg-[#F8F5EE] p-4"
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-800">
+                <div className="mb-3 flex items-center justify-between border-b border-[#E6DFD3] pb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#5C1D24]">
                     {label}
                   </span>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 text-[#2E6240]" />
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">
-                      Label Jabatan di Surat
+                    <label className="mb-1 block text-xs font-medium text-[#574F46]">
+                      Label Jabatan di Surat (Bisa Enter untuk baris baru)
                     </label>
-                    <input
-                      type="text"
+                    <textarea
+                      rows={2}
                       required
                       value={sig.title}
                       onChange={(e) =>
                         updateSignatory(key, { title: e.target.value })
                       }
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">
+                    <label className="mb-1 block text-xs font-medium text-[#574F46]">
                       Nama Lengkap & Gelar
                     </label>
                     <input
@@ -174,13 +190,13 @@ export function SettingsClient({
                       onChange={(e) =>
                         updateSignatory(key, { name: e.target.value })
                       }
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                      className={inputClass}
                     />
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                      <label className="mb-1 block text-xs font-medium text-[#574F46]">
                         Jenis ID
                       </label>
                       <select
@@ -190,14 +206,14 @@ export function SettingsClient({
                             idLabel: e.target.value as "NIM" | "NIK",
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+                        className={inputClass}
                       >
                         <option value="NIM">NIM</option>
                         <option value="NIK">NIK</option>
                       </select>
                     </div>
                     <div className="col-span-2">
-                      <label className="mb-1 block text-xs font-medium text-slate-700">
+                      <label className="mb-1 block text-xs font-medium text-[#574F46]">
                         Nomor {sig.idLabel}
                       </label>
                       <input
@@ -207,34 +223,34 @@ export function SettingsClient({
                         onChange={(e) =>
                           updateSignatory(key, { idNumber: e.target.value })
                         }
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                 </div>
-              </div>
+              </MotionCard>
             );
           })}
         </div>
       </section>
 
       {/* Kop Surat Section */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="mb-5 flex items-center gap-2.5 border-b border-slate-100 pb-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-            <Building className="h-5 w-5" />
+      <section className="rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-6 shadow-xs">
+        <div className="mb-5 flex items-center gap-3 border-b border-[#EAE3D6] pb-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D9D1C3] bg-[#F5F1E8] text-[#232F3E]">
+            <Building className="h-5 w-5 text-[#7A6030]" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="font-display text-base font-bold text-[#24201B]">
               Konfigurasi Kop Surat & Kota
             </h2>
-            <p className="text-xs text-slate-500">
-              Logo dapat diganti langsung pada file{" "}
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px]">
+            <p className="text-xs text-[#6B6257]">
+              Logo resmi sudah terpasang di{" "}
+              <code className="rounded bg-[#EFE9DC] px-1 py-0.5 text-[11px]">
                 public/images/logo-akprind.png
               </code>{" "}
               dan{" "}
-              <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px]">
+              <code className="rounded bg-[#EFE9DC] px-1 py-0.5 text-[11px]">
                 public/images/logo-himakom.png
               </code>
               .
@@ -244,7 +260,7 @@ export function SettingsClient({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#574F46]">
               Nama Universitas
             </label>
             <input
@@ -257,12 +273,12 @@ export function SettingsClient({
                   university: e.target.value,
                 }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#574F46]">
               Nama Fakultas
             </label>
             <input
@@ -272,12 +288,12 @@ export function SettingsClient({
               onChange={(e) =>
                 setLetterhead((prev) => ({ ...prev, faculty: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#574F46]">
               Nama Program Studi
             </label>
             <input
@@ -290,12 +306,12 @@ export function SettingsClient({
                   department: e.target.value,
                 }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#574F46]">
               Nama Organisasi
             </label>
             <input
@@ -308,12 +324,12 @@ export function SettingsClient({
                   organization: e.target.value,
                 }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#574F46]">
               E-mail Kop Surat
             </label>
             <input
@@ -323,12 +339,12 @@ export function SettingsClient({
               onChange={(e) =>
                 setLetterhead((prev) => ({ ...prev, email: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#574F46]">
               Kota Penerbitan Surat
             </label>
             <input
@@ -338,11 +354,12 @@ export function SettingsClient({
               onChange={(e) =>
                 setLetterhead((prev) => ({ ...prev, city: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className={inputClass}
             />
           </div>
         </div>
       </section>
     </form>
+    </FadeIn>
   );
 }

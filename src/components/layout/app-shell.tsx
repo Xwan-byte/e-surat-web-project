@@ -3,12 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   FileText,
   LayoutDashboard,
   FilePlus2,
   History,
   Settings,
+  Users,
   LogOut,
   Menu,
   X,
@@ -26,11 +28,11 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/buat-surat", label: "Buat Surat", icon: FilePlus2 },
-  { href: "/riwayat", label: "Riwayat Surat", icon: History },
-  { href: "/pengaturan", label: "Pengaturan Pejabat", icon: Settings },
+  { href: "/riwayat", label: "Riwayat", icon: History },
+  { href: "/pengaturan", label: "Pejabat & Kop", icon: Settings },
 ];
 
 export function AppShell({ user, children }: AppShellProps) {
@@ -40,6 +42,14 @@ export function AppShell({ user, children }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const isAdmin = user.role === "ADMIN";
+  const navItems = isAdmin
+    ? [
+        ...BASE_NAV_ITEMS,
+        { href: "/users", label: "Kelola Akun", icon: Users },
+      ]
+    : BASE_NAV_ITEMS;
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -66,15 +76,17 @@ export function AppShell({ user, children }: AppShellProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#F5F1E8] text-[#24201B]">
+      {/* Classic Stationery Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#D9D1C3] bg-[#FCFBF8]">
+        <div className="h-[3px] w-full bg-[#232F3E]" />
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Left: Brand */}
+          <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-lg border border-[#D9D1C3] p-2 text-[#4A433B] transition-colors hover:bg-[#F3EFE6] lg:hidden"
               aria-label="Toggle navigasi"
             >
               {mobileMenuOpen ? (
@@ -84,29 +96,32 @@ export function AppShell({ user, children }: AppShellProps) {
               )}
             </button>
 
-            <Link href="/dashboard" className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
-                <FileText className="h-5 w-5 text-sky-400" />
+            <Link
+              href="/dashboard"
+              className="flex shrink-0 items-center gap-2.5"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#9A7B3E]/40 bg-[#232F3E] text-[#F5EFE2]">
+                <FileText className="h-4 w-4 text-[#D8BE83]" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold tracking-tight text-slate-900">
+              <div className="leading-tight">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display whitespace-nowrap text-base font-bold tracking-tight text-[#24201B]">
                     E-Surat HIMAKOM
                   </span>
-                  <span className="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800 sm:inline-block">
+                  <span className="hidden rounded border border-[#D9D1C3] bg-[#F5F1E8] px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-[#6B5630] uppercase xl:inline-block">
                     AKPRIND
                   </span>
                 </div>
-                <p className="hidden text-xs text-slate-500 sm:block">
-                  Administrasi Surat Resmi Organisasi
+                <p className="hidden whitespace-nowrap text-[11px] text-[#6B6257] 2xl:block">
+                  Sekretariat Himpunan Mahasiswa RSK
                 </p>
               </div>
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Center: Single-Line Desktop Navigation */}
           <nav className="hidden items-center gap-1 lg:flex">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const active =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -114,58 +129,96 @@ export function AppShell({ user, children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                     active
-                      ? "bg-slate-900 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "text-[#FCFBF8]"
+                      : "text-[#574F46] hover:bg-[#F3EFE6] hover:text-[#24201B]"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="active-nav-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 34,
+                      }}
+                      className="absolute inset-0 rounded-lg bg-[#232F3E]"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                  <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* User Info & Logout */}
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 sm:flex">
-              <ShieldCheck className="h-4 w-4 text-blue-700" />
-              <div className="text-left">
-                <p className="text-xs font-semibold leading-none text-slate-800">
-                  {user.name}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-none text-slate-500">
-                  {user.email}
-                </p>
-              </div>
+          {/* Right: Compact User Pill & Logout */}
+          <div className="flex shrink-0 items-center gap-2">
+            <div
+              title={`${user.name} (${user.email})`}
+              className="hidden items-center gap-2 rounded-lg border border-[#DDD5C7] bg-[#F8F5EE] px-2.5 py-1.5 sm:flex"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#7A6030]" />
+              <span className="max-w-[130px] truncate text-xs font-semibold text-[#24201B] xl:max-w-[160px]">
+                {user.name}
+              </span>
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                  isAdmin
+                    ? "bg-[#232F3E] text-[#D8BE83]"
+                    : "bg-[#EAE3D6] text-[#574F46]"
+                }`}
+              >
+                {isAdmin ? "Admin" : "User"}
+              </span>
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => setLogoutModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D9D1C3] bg-[#FCFBF8] px-3 py-2 text-xs font-semibold text-[#4A433B] transition-colors hover:border-[#C99EA3] hover:bg-[#FAF0F1] hover:text-[#7D212B]"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Keluar</span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <nav className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
-            <div className="mb-3 flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2">
-              <ShieldCheck className="h-4 w-4 text-blue-700" />
-              <div>
-                <p className="text-xs font-semibold text-slate-800">
-                  {user.name}
-                </p>
-                <p className="text-[11px] text-slate-500">{user.email}</p>
+          <motion.nav
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+            className="border-t border-[#E6DFD3] bg-[#FCFBF8] px-4 py-3 lg:hidden"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-[#E6DFD3] bg-[#F5F1E8] px-3 py-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#7A6030]" />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[#24201B]">
+                    {user.name}
+                  </p>
+                  <p className="truncate text-[11px] text-[#6B6257]">
+                    {user.email}
+                  </p>
+                </div>
               </div>
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                  isAdmin
+                    ? "bg-[#232F3E] text-[#D8BE83]"
+                    : "bg-[#EAE3D6] text-[#574F46]"
+                }`}
+              >
+                {isAdmin ? "Admin" : "User"}
+              </span>
             </div>
             <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 const active =
                   pathname === item.href ||
@@ -175,10 +228,10 @@ export function AppShell({ user, children }: AppShellProps) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-slate-900 text-white"
-                        : "text-slate-700 hover:bg-slate-100"
+                        ? "bg-[#232F3E] text-[#FCFBF8]"
+                        : "text-[#4A433B] hover:bg-[#F3EFE6]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -187,7 +240,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 );
               })}
             </div>
-          </nav>
+          </motion.nav>
         )}
       </header>
 

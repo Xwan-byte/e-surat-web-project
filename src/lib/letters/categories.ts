@@ -29,7 +29,7 @@ export const LETTER_CATEGORY_REGISTRY: Record<
     shortLabel: "Izin Kegiatan",
     description:
       "Pengajuan izin pelaksanaan program kerja kepada pimpinan universitas/fakultas.",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+    badgeClass: "bg-[#EEF2F6] text-[#23384D] border-[#C8D3DF]",
     defaultUnitCode: "Sekretaris",
     defaultAttachment: "-",
     defaultSubject: "Permohonan Izin Kegiatan",
@@ -49,7 +49,7 @@ export const LETTER_CATEGORY_REGISTRY: Record<
     shortLabel: "Peminjaman Ruangan",
     description:
       "Permohonan peminjaman ruang kampus (DA2KA) untuk keperluan kegiatan HIMAKOM.",
-    badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    badgeClass: "bg-[#F4EFE6] text-[#5C4524] border-[#DCD0BA]",
     defaultUnitCode: "Sekretaris",
     defaultAttachment: "-",
     defaultSubject: "Permohonan Peminjaman Ruangan",
@@ -67,7 +67,7 @@ export const LETTER_CATEGORY_REGISTRY: Record<
     shortLabel: "Peminjaman Barang",
     description:
       "Permohonan peminjaman perlengkapan otomatis 2 halaman dengan lampiran tabel barang.",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+    badgeClass: "bg-[#F9EFE8] text-[#7A3E1D] border-[#E4CBB8]",
     defaultUnitCode: "Sekretaris",
     defaultAttachment: "1 Lembar",
     defaultSubject: "Permohonan Peminjaman Barang",
@@ -87,7 +87,7 @@ export const LETTER_CATEGORY_REGISTRY: Record<
     shortLabel: "Undangan",
     description:
       "Undangan resmi kegiatan/audiensi untuk dosen, pejabat kampus, atau tamu undangan.",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeClass: "bg-[#EDF4EE] text-[#264A32] border-[#C4DACB]",
     defaultUnitCode: "Sekretaris",
     defaultAttachment: "-",
     defaultSubject: "Undangan",

@@ -15,6 +15,7 @@ import {
 } from "docx";
 import {
   buildLetterDocument,
+  KOP_SURAT_STYLE,
   type BuiltLetterDocument,
   type TextRunSegment,
 } from "./content";
@@ -78,8 +79,10 @@ function buildKopSuratBlocks(
   akprindBytes: Uint8Array | null,
   himakomBytes: Uint8Array | null
 ): Array<Table | Paragraph> {
-  const logoWidth = 62;
-  const logoHeight = 62;
+  const logoWidth = KOP_SURAT_STYLE.logoSizePx;
+  const logoHeight = KOP_SURAT_STYLE.logoSizePx;
+  const titleHalfPt = Math.round(KOP_SURAT_STYLE.titleFontSizePt * 2);
+  const emailHalfPt = Math.round(KOP_SURAT_STYLE.emailFontSizePt * 2);
 
   const kopTable = new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -88,7 +91,7 @@ function buildKopSuratBlocks(
       new TableRow({
         children: [
           new TableCell({
-            width: { size: 15, type: WidthType.PERCENTAGE },
+            width: { size: 16, type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.CENTER,
             borders: CELL_NO_BORDERS,
             children: [
@@ -96,18 +99,18 @@ function buildKopSuratBlocks(
                 alignment: AlignmentType.CENTER,
                 children: akprindBytes
                   ? [
-                      new ImageRun({
-                        data: akprindBytes,
-                        transformation: { width: logoWidth, height: logoHeight },
-                        type: "png",
-                      }),
-                    ]
+                    new ImageRun({
+                      data: akprindBytes,
+                      transformation: { width: logoWidth, height: logoHeight },
+                      type: "png",
+                    }),
+                  ]
                   : [],
               }),
             ],
           }),
           new TableCell({
-            width: { size: 70, type: WidthType.PERCENTAGE },
+            width: { size: 68, type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.CENTER,
             borders: CELL_NO_BORDERS,
             children: [
@@ -119,7 +122,7 @@ function buildKopSuratBlocks(
                     text: letterhead.university,
                     bold: true,
                     font: FONT_NAME,
-                    size: 24, // 12pt
+                    size: titleHalfPt,
                   }),
                 ],
               }),
@@ -131,7 +134,7 @@ function buildKopSuratBlocks(
                     text: letterhead.faculty,
                     bold: true,
                     font: FONT_NAME,
-                    size: 22, // 11pt
+                    size: titleHalfPt,
                   }),
                 ],
               }),
@@ -143,7 +146,7 @@ function buildKopSuratBlocks(
                     text: letterhead.department,
                     bold: true,
                     font: FONT_NAME,
-                    size: 21, // 10.5pt
+                    size: titleHalfPt,
                   }),
                 ],
               }),
@@ -155,7 +158,7 @@ function buildKopSuratBlocks(
                     text: letterhead.organization,
                     bold: true,
                     font: FONT_NAME,
-                    size: 21,
+                    size: titleHalfPt,
                   }),
                 ],
               }),
@@ -164,17 +167,25 @@ function buildKopSuratBlocks(
                 spacing: { before: 0, after: 0, line: 220 },
                 children: [
                   new TextRun({
-                    text: `E-mail: ${letterhead.email}`,
-                    bold: false,
+                    text: "E-mail : ",
+                    italics: true,
                     font: FONT_NAME,
-                    size: 18, // 9pt
+                    size: emailHalfPt,
+                  }),
+                  new TextRun({
+                    text: letterhead.email,
+                    italics: true,
+                    color: "0563C1",
+                    underline: {},
+                    font: FONT_NAME,
+                    size: emailHalfPt,
                   }),
                 ],
               }),
             ],
           }),
           new TableCell({
-            width: { size: 15, type: WidthType.PERCENTAGE },
+            width: { size: 16, type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.CENTER,
             borders: CELL_NO_BORDERS,
             children: [
@@ -182,12 +193,12 @@ function buildKopSuratBlocks(
                 alignment: AlignmentType.CENTER,
                 children: himakomBytes
                   ? [
-                      new ImageRun({
-                        data: himakomBytes,
-                        transformation: { width: logoWidth, height: logoHeight },
-                        type: "png",
-                      }),
-                    ]
+                    new ImageRun({
+                      data: himakomBytes,
+                      transformation: { width: logoWidth, height: logoHeight },
+                      type: "png",
+                    }),
+                  ]
                   : [],
               }),
             ],
@@ -220,7 +231,20 @@ function segmentsToRuns(segments: TextRunSegment[]): TextRun[] {
         text: seg.text,
         bold: Boolean(seg.bold),
         font: FONT_NAME,
-        size: 23, // 11.5pt
+        size: 23,
+      })
+  );
+}
+
+function buildSignatureTitleRuns(title: string): TextRun[] {
+  return title.split("\n").map(
+    (line, idx) =>
+      new TextRun({
+        text: line,
+        bold: true,
+        font: FONT_NAME,
+        size: 21,
+        break: idx > 0 ? 1 : 0,
       })
   );
 }
@@ -249,7 +273,6 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
       children: [
         new TextRun({
           text: doc.signatureOrgLines[0],
-          bold: true,
           font: FONT_NAME,
           size: 22,
         }),
@@ -257,11 +280,10 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 220 },
+      spacing: { before: 0, after: 200 },
       children: [
         new TextRun({
           text: doc.signatureOrgLines[1],
-          bold: true,
           font: FONT_NAME,
           size: 22,
         }),
@@ -272,27 +294,27 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
   for (const row of doc.signatureRows) {
     if (row.centered) {
       const col = row.columns[0];
+      if (col.prefix) {
+        blocks.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 120, after: 40, line: 240 },
+            children: [
+              new TextRun({
+                text: col.prefix,
+                italics: true,
+                font: FONT_NAME,
+                size: 21,
+              }),
+            ],
+          })
+        );
+      }
       blocks.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 180, after: 0, line: 260 },
-          children: [
-            ...(col.prefix
-              ? [
-                  new TextRun({
-                    text: `${col.prefix}\n`,
-                    font: FONT_NAME,
-                    size: 21,
-                  }),
-                ]
-              : []),
-            new TextRun({
-              text: col.signatory.title,
-              font: FONT_NAME,
-              size: 21,
-              break: col.prefix ? 1 : 0,
-            }),
-          ],
+          spacing: { before: col.prefix ? 0 : 140, after: 0, line: 260 },
+          children: buildSignatureTitleRuns(col.signatory.title),
         }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
@@ -313,6 +335,7 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
           children: [
             new TextRun({
               text: `${col.signatory.idLabel}. ${col.signatory.idNumber}`,
+              bold: true,
               font: FONT_NAME,
               size: 21,
             }),
@@ -335,13 +358,7 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
                       new Paragraph({
                         alignment: AlignmentType.CENTER,
                         spacing: { before: 0, after: 0, line: 260 },
-                        children: [
-                          new TextRun({
-                            text: col.signatory.title,
-                            font: FONT_NAME,
-                            size: 21,
-                          }),
-                        ],
+                        children: buildSignatureTitleRuns(col.signatory.title),
                       }),
                       new Paragraph({
                         alignment: AlignmentType.CENTER,
@@ -362,6 +379,7 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
                         children: [
                           new TextRun({
                             text: `${col.signatory.idLabel}. ${col.signatory.idNumber}`,
+                            bold: true,
                             font: FONT_NAME,
                             size: 21,
                           }),
@@ -433,6 +451,7 @@ export async function generateLetterDocxBlob(
                   children: [
                     new TextRun({
                       text: field.value,
+                      bold: Boolean(field.bold),
                       font: FONT_NAME,
                       size: 22,
                     }),
@@ -450,7 +469,7 @@ export async function generateLetterDocxBlob(
       spacing: { before: 180, after: 20, line: 260 },
       children: [
         new TextRun({
-          text: "Kepada Yth.",
+          text: doc.recipientPrefix,
           font: FONT_NAME,
           size: 22,
         }),
@@ -477,15 +496,15 @@ export async function generateLetterDocxBlob(
   ];
 
   const scheduleTable = new Table({
-    width: { size: 92, type: WidthType.PERCENTAGE },
-    indent: { size: 560, type: WidthType.DXA },
+    width: { size: 88, type: WidthType.PERCENTAGE },
+    indent: { size: 780, type: WidthType.DXA },
     borders: NO_BORDERS,
     rows: doc.scheduleRows.map(
       (row) =>
         new TableRow({
           children: [
             new TableCell({
-              width: { size: 22, type: WidthType.PERCENTAGE },
+              width: { size: 24, type: WidthType.PERCENTAGE },
               borders: CELL_NO_BORDERS,
               children: [
                 new Paragraph({
@@ -514,7 +533,7 @@ export async function generateLetterDocxBlob(
               ],
             }),
             new TableCell({
-              width: { size: 74, type: WidthType.PERCENTAGE },
+              width: { size: 72, type: WidthType.PERCENTAGE },
               borders: CELL_NO_BORDERS,
               children: [
                 new Paragraph({
@@ -550,15 +569,15 @@ export async function generateLetterDocxBlob(
     }),
     new Paragraph({
       alignment: AlignmentType.JUSTIFIED,
-      indent: { firstLine: 560 },
+      indent: { firstLine: 620 },
       spacing: { before: 0, after: 140, line: 300 },
       children: segmentsToRuns(doc.bodyParagraph),
     }),
     scheduleTable,
     new Paragraph({
       alignment: AlignmentType.JUSTIFIED,
-      indent: { firstLine: 560 },
-      spacing: { before: 140, after: 220, line: 300 },
+      indent: { firstLine: 620 },
+      spacing: { before: 140, after: 200, line: 300 },
       children: segmentsToRuns(doc.closingParagraph),
     }),
     ...buildSignatureBlocks(doc),
@@ -571,10 +590,11 @@ export async function generateLetterDocxBlob(
       }),
       ...buildKopSuratBlocks(doc.letterhead, logos.akprind, logos.himakom),
       new Paragraph({
-        spacing: { before: 60, after: 160 },
+        spacing: { before: 60, after: 140 },
         children: [
           new TextRun({
             text: "Lampiran",
+            italics: true,
             font: FONT_NAME,
             size: 22,
           }),
@@ -582,13 +602,13 @@ export async function generateLetterDocxBlob(
       }),
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        spacing: { before: 40, after: 220 },
+        spacing: { before: 40, after: 200 },
         children: [
           new TextRun({
             text: "DAFTAR PERLENGKAPAN YANG DIPINJAM",
             bold: true,
             font: FONT_NAME,
-            size: 24,
+            size: 23,
           }),
         ],
       }),
@@ -608,7 +628,6 @@ export async function generateLetterDocxBlob(
             children: [
               new TableCell({
                 width: { size: 10, type: WidthType.PERCENTAGE },
-                shading: { fill: "F1F5F9" },
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
@@ -626,11 +645,10 @@ export async function generateLetterDocxBlob(
               }),
               new TableCell({
                 width: { size: 65, type: WidthType.PERCENTAGE },
-                shading: { fill: "F1F5F9" },
                 children: [
                   new Paragraph({
+                    alignment: AlignmentType.CENTER,
                     spacing: { before: 80, after: 80 },
-                    indent: { left: 100 },
                     children: [
                       new TextRun({
                         text: "Nama Barang",
@@ -644,7 +662,6 @@ export async function generateLetterDocxBlob(
               }),
               new TableCell({
                 width: { size: 25, type: WidthType.PERCENTAGE },
-                shading: { fill: "F1F5F9" },
                 children: [
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
@@ -686,8 +703,8 @@ export async function generateLetterDocxBlob(
                     width: { size: 65, type: WidthType.PERCENTAGE },
                     children: [
                       new Paragraph({
+                        alignment: AlignmentType.CENTER,
                         spacing: { before: 60, after: 60 },
-                        indent: { left: 100 },
                         children: [
                           new TextRun({
                             text: item.name || "-",
@@ -728,8 +745,8 @@ export async function generateLetterDocxBlob(
         properties: {
           page: {
             size: {
-              width: 11906, // A4 width in twips (210mm)
-              height: 16838, // A4 height in twips (297mm)
+              width: 11906,
+              height: 16838,
             },
             margin: {
               top: 720,

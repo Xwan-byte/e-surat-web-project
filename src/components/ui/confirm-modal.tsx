@@ -30,25 +30,27 @@ export function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1814]/55 p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-6 shadow-md">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
                 variant === "danger"
-                  ? "bg-rose-100 text-rose-600"
-                  : "bg-blue-100 text-blue-700"
+                  ? "border-[#E4C2C6] bg-[#FAF0F1] text-[#7D212B]"
+                  : "border-[#D9D1C3] bg-[#F3EFE6] text-[#232F3E]"
               }`}
             >
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              <h3 className="font-display text-base font-bold text-[#24201B]">
+                {title}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#6B6257]">
                 {description}
               </p>
             </div>
@@ -57,19 +59,19 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-md p-1 text-[#8C8275] transition-colors hover:bg-[#EFECE4] hover:text-[#24201B]"
             aria-label="Tutup modal"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3">
+        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-[#EAE3D6] pt-4">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-lg border border-[#D9D1C3] bg-[#FCFBF8] px-4 py-2 text-sm font-medium text-[#4A433B] transition-colors hover:bg-[#F3EFE6] disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -77,10 +79,10 @@ export function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60 ${
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-[#FCFBF8] transition-colors disabled:opacity-60 ${
               variant === "danger"
-                ? "bg-rose-600 hover:bg-rose-700"
-                : "bg-slate-900 hover:bg-slate-800"
+                ? "bg-[#7D212B] hover:bg-[#661922]"
+                : "bg-[#232F3E] hover:bg-[#19222E]"
             }`}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}

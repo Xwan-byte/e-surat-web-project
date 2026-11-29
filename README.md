@@ -56,8 +56,9 @@ Salin `.env.example` menjadi `.env` (untuk lokal) dan daftarkan variabel berikut
 
 ### Opsi 2: Supabase PostgreSQL
 1. Daftar/masuk ke [supabase.com](https://supabase.com) dan buat *Project* baru.
-2. Masuk ke **Project Settings → Database → Connection String**.
-3. Gunakan URI **Transaction pooler (port 6543)** dengan `?pgbouncer=true` untuk `DATABASE_URL`, dan **Session / Direct (port 5432)** untuk `DIRECT_URL`.
+2. Buka **Connect** (atau **Project Settings → Database → Connection String**), lalu pilih metode **Connection Pooling**:
+   - **`DATABASE_URL` (Transaction Pooler, port `6543`)**: tambahkan `?pgbouncer=true` di akhir URL.
+   - **`DIRECT_URL` (Session Pooler, port `5432`)**: gunakan host `*.pooler.supabase.com:5432` dengan user `postgres.[PROJECT_REF]` (tanpa `?pgbouncer=true`) agar `prisma db push` berjalan lancar di jaringan IPv4 maupun Vercel.
 
 ---
 

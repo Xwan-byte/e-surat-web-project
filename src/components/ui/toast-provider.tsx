@@ -59,10 +59,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((item) => {
           const styles =
             item.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+              ? "border-[#B9D1C0] bg-[#F4F9F5] text-[#1D3B27]"
               : item.type === "error"
-              ? "border-rose-200 bg-rose-50 text-rose-950"
-              : "border-slate-200 bg-white text-slate-900";
+              ? "border-[#DFC0C4] bg-[#FCF4F5] text-[#5C1D24]"
+              : "border-[#D9D1C3] bg-[#FCFBF8] text-[#24201B]";
 
           const Icon =
             item.type === "success"
@@ -73,17 +73,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
           const iconColor =
             item.type === "success"
-              ? "text-emerald-600"
+              ? "text-[#2E6240]"
               : item.type === "error"
-              ? "text-rose-600"
-              : "text-blue-600";
+              ? "text-[#8B2632]"
+              : "text-[#7A6030]";
 
           return (
             <div
               key={item.id}
-              className={`flex items-start gap-3 rounded-xl border p-3.5 shadow-lg transition-all ${styles}`}
+              className={`flex items-start gap-3 rounded-lg border p-3.5 shadow-sm ${styles}`}
             >
-              <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
+              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{item.title}</p>
                 {item.description && (
@@ -93,7 +93,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => removeToast(item.id)}
-                className="rounded-md p-1 opacity-60 transition hover:bg-black/5 hover:opacity-100"
+                className="rounded p-1 opacity-60 transition-colors hover:bg-black/5 hover:opacity-100"
                 aria-label="Tutup notifikasi"
               >
                 <X className="h-4 w-4" />

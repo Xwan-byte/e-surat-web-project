@@ -1,15 +1,20 @@
 import React, { Suspense } from "react";
 import { connection } from "next/server";
+import { getActiveSession } from "@/lib/auth-server";
 import { getSignatoriesAndLetterhead } from "@/lib/letters/server-data";
 import { SettingsClient } from "@/components/settings/settings-client";
 
 async function SettingsLoader() {
   await connection();
-  const { signatories, letterhead } = await getSignatoriesAndLetterhead();
+  const [session, { signatories, letterhead }] = await Promise.all([
+    getActiveSession(),
+    getSignatoriesAndLetterhead(),
+  ]);
   return (
     <SettingsClient
       initialSignatories={signatories}
       initialLetterhead={letterhead}
+      isAdmin={session?.role === "ADMIN"}
     />
   );
 }

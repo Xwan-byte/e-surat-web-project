@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "@/lib/auth";
+import { getActiveSession, requireAdminSession } from "@/lib/auth-server";
 import {
   letterFormSchema,
   sanitizeLetterFormInput,
@@ -12,7 +12,7 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -47,7 +47,7 @@ export async function PUT(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -127,9 +127,12 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const session = await getServerSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdminSession();
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Akses ditolak. Hanya Admin yang dapat menghapus arsip surat." },
+      { status: 403 }
+    );
   }
 
   try {

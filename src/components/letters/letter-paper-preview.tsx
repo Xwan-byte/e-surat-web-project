@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { buildLetterDocument, type BuiltLetterDocument } from "@/lib/letters/content";
+import {
+  buildLetterDocument,
+  KOP_SURAT_STYLE,
+  type BuiltLetterDocument,
+} from "@/lib/letters/content";
 import type {
   LetterFormValues,
   LetterheadData,
@@ -18,33 +22,47 @@ const A4_WIDTH_PX = 794; // 210mm at 96dpi
 const A4_MIN_HEIGHT_PX = 1123; // 297mm at 96dpi
 
 function KopSuratBlock({ letterhead }: { letterhead: LetterheadData }) {
+  const logoSize = KOP_SURAT_STYLE.logoSizePx;
+  const colWidth = logoSize + 8;
+  const titleStyle = { fontSize: `${KOP_SURAT_STYLE.titleFontSizePt}pt` };
+
   return (
     <div className="mb-4">
-      <div className="grid grid-cols-[76px_1fr_76px] items-center gap-2 pb-2">
+      <div
+        className="grid items-center gap-2 pb-1.5"
+        style={{ gridTemplateColumns: `${colWidth}px 1fr ${colWidth}px` }}
+      >
         <div className="flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo-akprind.png"
             alt="Logo Universitas AKPRIND Indonesia"
-            className="h-[68px] w-[68px] object-contain"
+            style={{ width: `${logoSize}px`, height: `${logoSize}px` }}
+            className="object-contain"
           />
         </div>
 
         <div className="text-center leading-tight text-black">
-          <p className="text-[12.5pt] font-bold tracking-wide uppercase">
+          <p className="font-bold uppercase" style={titleStyle}>
             {letterhead.university}
           </p>
-          <p className="text-[11.5pt] font-bold uppercase">
+          <p className="font-bold uppercase" style={titleStyle}>
             {letterhead.faculty}
           </p>
-          <p className="text-[11pt] font-bold uppercase">
+          <p className="font-bold uppercase" style={titleStyle}>
             {letterhead.department}
           </p>
-          <p className="text-[11pt] font-bold uppercase">
+          <p className="font-bold uppercase" style={titleStyle}>
             {letterhead.organization}
           </p>
-          <p className="mt-0.5 text-[9.5pt] font-normal">
-            E-mail: {letterhead.email}
+          <p
+            className="mt-0.5 italic font-normal"
+            style={{ fontSize: `${KOP_SURAT_STYLE.emailFontSizePt}pt` }}
+          >
+            E-mail :{" "}
+            <span className="text-[#0563C1] underline">
+              {letterhead.email}
+            </span>
           </p>
         </div>
 
@@ -53,7 +71,8 @@ function KopSuratBlock({ letterhead }: { letterhead: LetterheadData }) {
           <img
             src="/images/logo-himakom.png"
             alt="Logo HIMAKOM"
-            className="h-[68px] w-[68px] object-contain"
+            style={{ width: `${logoSize}px`, height: `${logoSize}px` }}
+            className="object-contain"
           />
         </div>
       </div>
@@ -68,11 +87,11 @@ function KopSuratBlock({ letterhead }: { letterhead: LetterheadData }) {
 function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
   return (
     <div
-      className="font-serif-formal mx-auto bg-white text-black shadow-md ring-1 ring-slate-200"
+      className="font-serif-formal mx-auto bg-white text-black shadow-sm ring-1 ring-[#D9D1C3]"
       style={{
         width: `${A4_WIDTH_PX}px`,
         minHeight: `${A4_MIN_HEIGHT_PX}px`,
-        padding: "46px 68px 54px 68px",
+        padding: "44px 68px 52px 68px",
         fontSize: "11.5pt",
         lineHeight: 1.45,
       }}
@@ -84,9 +103,14 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
         <tbody>
           {doc.headerFields.map((field) => (
             <tr key={field.label}>
-              <td className="w-16 py-0.5 align-top">{field.label}</td>
+              <td className="w-14 py-0.5 align-top">{field.label}</td>
               <td className="w-4 py-0.5 text-center align-top">:</td>
-              <td className="py-0.5 align-top">{field.value}</td>
+              <td
+                className={`py-0.5 align-top ${field.bold ? "font-bold" : ""
+                  }`}
+              >
+                {field.value}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -94,9 +118,9 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
 
       {/* Tujuan Yth */}
       <div className="mb-5 text-[11pt] leading-snug">
-        <p>Kepada Yth.</p>
+        <p>{doc.recipientPrefix}</p>
         {doc.recipientLines.map((line, idx) => (
-          <p key={idx} className={idx === 0 ? "font-semibold" : ""}>
+          <p key={idx} className={idx === 0 ? "font-bold" : ""}>
             {line}
           </p>
         ))}
@@ -106,7 +130,7 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
       <p className="mb-2">{doc.openingSalutation}</p>
 
       {/* Paragraf Pembuka */}
-      <p className="mb-3 text-justify indent-8">
+      <p className="mb-3 text-justify indent-10">
         {doc.bodyParagraph.map((seg, idx) =>
           seg.bold ? (
             <strong key={idx} className="font-bold">
@@ -119,7 +143,7 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
       </p>
 
       {/* Tabel Rincian Pelaksanaan Tanpa Border */}
-      <table className="mb-3 ml-8 border-collapse text-[11pt]">
+      <table className="mb-3 ml-14 border-collapse text-[11pt]">
         <tbody>
           {doc.scheduleRows.map((row) => (
             <tr key={row.label}>
@@ -132,7 +156,7 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
       </table>
 
       {/* Paragraf Penutup */}
-      <p className="mb-7 text-justify indent-8">
+      <p className="mb-6 text-justify indent-10">
         {doc.closingParagraph.map((seg, idx) =>
           seg.bold ? (
             <strong key={idx} className="font-bold">
@@ -145,14 +169,14 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
       </p>
 
       {/* Tanggal & Header Blok Tanda Tangan */}
-      <div className="mb-1 text-right text-[11pt]">{doc.cityDateText}</div>
-      <div className="mb-6 text-center text-[11pt] leading-snug">
-        <p className="font-semibold">{doc.signatureOrgLines[0]}</p>
-        <p className="font-semibold">{doc.signatureOrgLines[1]}</p>
+      <div className="mb-2 text-right text-[11pt]">{doc.cityDateText}</div>
+      <div className="mb-5 text-center text-[11pt] leading-snug">
+        <p>{doc.signatureOrgLines[0]}</p>
+        <p>{doc.signatureOrgLines[1]}</p>
       </div>
 
       {/* Grid Tanda Tangan */}
-      <div className="space-y-6 text-[10.5pt]">
+      <div className="space-y-4 text-[10.5pt]">
         {doc.signatureRows.map((row, rIdx) => (
           <div
             key={rIdx}
@@ -165,17 +189,20 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
             {row.columns.map((col, cIdx) => (
               <div
                 key={cIdx}
-                className={`text-center leading-snug ${
-                  row.centered ? "w-80" : ""
-                }`}
+                className={`text-center leading-snug ${row.centered ? "w-80" : ""
+                  }`}
               >
-                {col.prefix && <p className="mb-0.5">{col.prefix}</p>}
-                <p className="min-h-[34px]">{col.signatory.title}</p>
+                {col.prefix && (
+                  <p className="mb-1 italic">{col.prefix}</p>
+                )}
+                <p className="min-h-[34px] whitespace-pre-line font-bold">
+                  {col.signatory.title}
+                </p>
                 <div className="h-16" />
                 <p className="font-bold underline decoration-black underline-offset-2">
                   {col.signatory.name}
                 </p>
-                <p>
+                <p className="font-bold">
                   {col.signatory.idLabel}. {col.signatory.idNumber}
                 </p>
               </div>
@@ -190,33 +217,33 @@ function LetterPageOne({ doc }: { doc: BuiltLetterDocument }) {
 function LetterPageTwoAttachment({ doc }: { doc: BuiltLetterDocument }) {
   return (
     <div
-      className="font-serif-formal mx-auto bg-white text-black shadow-md ring-1 ring-slate-200"
+      className="font-serif-formal mx-auto bg-white text-black shadow-sm ring-1 ring-[#D9D1C3]"
       style={{
         width: `${A4_WIDTH_PX}px`,
         minHeight: `${A4_MIN_HEIGHT_PX}px`,
-        padding: "46px 68px 54px 68px",
-        fontSize: "11.5pt",
+        padding: "44px 68px 52px 68px",
+        fontSize: "11pt",
         lineHeight: 1.45,
       }}
     >
       <KopSuratBlock letterhead={doc.letterhead} />
 
-      <p className="mb-4 text-[11pt]">Lampiran</p>
+      <p className="mb-3 text-[11pt] italic">Lampiran</p>
 
-      <h2 className="mb-5 text-center text-[12pt] font-bold uppercase tracking-wide">
+      <h2 className="mb-4 text-center text-[11.5pt] font-bold uppercase tracking-wide">
         DAFTAR PERLENGKAPAN YANG DIPINJAM
       </h2>
 
       <table className="w-full border-collapse border border-black text-[11pt]">
         <thead>
-          <tr className="bg-slate-100">
-            <th className="w-14 border border-black px-3 py-2 text-center font-bold">
+          <tr className="bg-white">
+            <th className="w-14 border border-black px-3 py-1.5 text-center font-bold">
               No
             </th>
-            <th className="border border-black px-3 py-2 text-left font-bold">
+            <th className="border border-black px-3 py-1.5 text-center font-bold">
               Nama Barang
             </th>
-            <th className="w-36 border border-black px-3 py-2 text-center font-bold">
+            <th className="w-36 border border-black px-3 py-1.5 text-center font-bold">
               Jumlah
             </th>
           </tr>
@@ -228,7 +255,7 @@ function LetterPageTwoAttachment({ doc }: { doc: BuiltLetterDocument }) {
                 <td className="border border-black px-3 py-1.5 text-center">
                   {idx + 1}
                 </td>
-                <td className="border border-black px-3 py-1.5">
+                <td className="border border-black px-3 py-1.5 text-center">
                   {item.name || "-"}
                 </td>
                 <td className="border border-black px-3 py-1.5 text-center">
@@ -240,7 +267,7 @@ function LetterPageTwoAttachment({ doc }: { doc: BuiltLetterDocument }) {
             <tr>
               <td
                 colSpan={3}
-                className="border border-black px-3 py-4 text-center italic text-slate-500"
+                className="border border-black px-3 py-4 text-center italic text-neutral-500"
               >
                 Belum ada daftar barang ditambahkan
               </td>
@@ -283,7 +310,7 @@ export function LetterPaperPreview({
 
   return (
     <div ref={containerRef} className="w-full overflow-hidden">
-      <div className="mb-2 flex items-center justify-between px-1 text-xs text-slate-500">
+      <div className="mb-2.5 flex items-center justify-between px-1 text-xs text-[#6B6359]">
         <span>Pratinjau Dokumen A4 ({pageCount} Halaman)</span>
         <span>Skala {Math.round(scale * 100)}%</span>
       </div>

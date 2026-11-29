@@ -7,9 +7,15 @@ const PROTECTED_PAGE_PREFIXES = [
   "/buat-surat",
   "/riwayat",
   "/pengaturan",
+  "/users",
 ];
 
-const PUBLIC_API_PREFIXES = ["/api/auth/login", "/api/auth/logout", "/api/health"];
+const PUBLIC_API_PREFIXES = [
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/logout",
+  "/api/health",
+];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -21,7 +27,7 @@ export async function proxy(request: NextRequest) {
   const isPublicApi = PUBLIC_API_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
-  const isLoginPage = pathname === "/login";
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await verifySessionToken(token) : null;
@@ -42,7 +48,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLoginPage && session) {
+  if (isAuthPage && session) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -50,7 +56,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/).*)"],
 };

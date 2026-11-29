@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getServerSession } from "@/lib/auth";
+import { getActiveSession, requireAdminSession } from "@/lib/auth-server";
 import { sanitizeText } from "@/lib/sanitize";
 import { getSignatoriesAndLetterhead } from "@/lib/letters/server-data";
 
@@ -26,7 +26,7 @@ const updateSettingsSchema = z.object({
 });
 
 export async function GET() {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -44,9 +44,12 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const session = await getServerSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const admin = await requireAdminSession();
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Akses ditolak. Hanya Admin yang dapat mengubah pengaturan pejabat & kop surat." },
+      { status: 403 }
+    );
   }
 
   try {
@@ -75,7 +78,7 @@ export async function PUT(request: Request) {
         prisma.signatory.upsert({
           where: { roleKey: sig.roleKey },
           update: {
-            title: sanitizeText(sig.title),
+            title: sanitizeText(sig.title, true),
             name: sanitizeText(sig.name),
             idLabel: sig.idLabel,
             idNumber: sanitizeText(sig.idNumber),
@@ -83,7 +86,7 @@ export async function PUT(request: Request) {
           },
           create: {
             roleKey: sig.roleKey,
-            title: sanitizeText(sig.title),
+            title: sanitizeText(sig.title, true),
             name: sanitizeText(sig.name),
             idLabel: sig.idLabel,
             idNumber: sanitizeText(sig.idNumber),

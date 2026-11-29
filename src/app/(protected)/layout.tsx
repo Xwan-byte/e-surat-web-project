@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getServerSession } from "@/lib/auth";
+import { getActiveSession } from "@/lib/auth-server";
 import { AppShell } from "@/components/layout/app-shell";
 
 async function AuthenticatedLayoutContent({
@@ -8,7 +8,7 @@ async function AuthenticatedLayoutContent({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     redirect("/login");
   }
@@ -34,10 +34,10 @@ export default function ProtectedLayout({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-50">
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
-            <span className="text-sm font-medium text-slate-700">
+        <div className="flex min-h-screen items-center justify-center bg-[#F5F1E8]">
+          <div className="flex items-center gap-3 rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] px-5 py-3 shadow-xs">
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#232F3E] border-t-transparent" />
+            <span className="text-sm font-medium text-[#4A433B]">
               Memuat ruang kerja E-Surat HIMAKOM...
             </span>
           </div>

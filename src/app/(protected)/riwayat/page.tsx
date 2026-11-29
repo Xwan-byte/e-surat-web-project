@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getActiveSession } from "@/lib/auth-server";
 import { toInputDateString } from "@/lib/letters/format";
 import { getSignatoriesAndLetterhead } from "@/lib/letters/server-data";
 import { LetterHistoryClient } from "@/components/letters/letter-history-client";
@@ -13,7 +14,8 @@ import type {
 
 async function HistoryLoader() {
   await connection();
-  const [rows, { signatories, letterhead }] = await Promise.all([
+  const [session, rows, { signatories, letterhead }] = await Promise.all([
+    getActiveSession(),
     prisma.letter.findMany({ orderBy: { createdAt: "desc" } }),
     getSignatoriesAndLetterhead(),
   ]);
@@ -43,6 +45,7 @@ async function HistoryLoader() {
       initialLetters={initialLetters}
       signatories={signatories}
       letterhead={letterhead}
+      isAdmin={session?.role === "ADMIN"}
     />
   );
 }

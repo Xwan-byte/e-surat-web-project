@@ -26,7 +26,12 @@ export interface SignatureRow {
 
 export interface BuiltLetterDocument {
   letterhead: LetterheadData;
-  headerFields: Array<{ label: "No" | "Lamp" | "Hal"; value: string }>;
+  headerFields: Array<{
+    label: "No" | "Lamp" | "Hal";
+    value: string;
+    bold?: boolean;
+  }>;
+  recipientPrefix: string;
   recipientLines: string[];
   openingSalutation: string;
   bodyParagraph: TextRunSegment[];
@@ -38,6 +43,15 @@ export interface BuiltLetterDocument {
   hasAttachmentPage: boolean;
   attachmentItems: BorrowedItem[];
 }
+
+export const KOP_SURAT_STYLE = {
+  /** Ukuran logo di Kop Surat (dalam px; PDF otomatis dikonversi ke pt) */
+  logoSizePx: 85,
+  /** Ukuran font seragam untuk ke-4 baris judul Kop Surat (dalam pt) */
+  titleFontSizePt: 11,
+  /** Ukuran font baris E-mail di Kop Surat (dalam pt) */
+  emailFontSizePt: 9,
+} as const;
 
 export const DEFAULT_LETTERHEAD: LetterheadData = {
   university: "UNIVERSITAS AKPRIND INDONESIA",
@@ -65,14 +79,14 @@ export const DEFAULT_SIGNATORIES: SignatoryMap = {
   },
   ketua_prodi: {
     roleKey: "ketua_prodi",
-    title: "Ketua Program Studi Rekayasa Sistem Komputer",
+    title: "Ketua Program Studi\nRekayasa Sistem Komputer",
     name: "Joko Triyono, S.Kom., M.Cs.",
     idLabel: "NIK",
     idNumber: "89.0867.395.E",
   },
   dekan_fsti: {
     roleKey: "dekan_fsti",
-    title: "Dekan Fakultas Sains dan Teknologi Informasi",
+    title: "Dekan Fakultas\nSains dan Teknologi Informasi",
     name: "Dr. Ir. Amir Hamzah, M.T.",
     idLabel: "NIK",
     idNumber: "87.0563.319.E",
@@ -96,12 +110,21 @@ export function buildLetterDocument(
   const headerFields = cfg.headerOrder.map((label) => ({
     label,
     value: headerMap[label],
+    bold: label === "Hal",
   }));
 
-  const recipientLines = form.recipient
+  const rawRecipientLines = form.recipient
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+
+  const recipientLines =
+    rawRecipientLines.length > 0 ? [...rawRecipientLines] : ["[Tujuan Surat]"];
+
+  const lastLine = recipientLines[recipientLines.length - 1] || "";
+  if (!/^di\s+/i.test(lastLine)) {
+    recipientLines.push("di Tempat");
+  }
 
   const scheduleRows = [
     {
@@ -166,9 +189,9 @@ export function buildLetterDocument(
         },
         { text: activityName, bold: true },
         {
-          text: ". Maka kami selaku pelaksana bermaksud untuk mengajukan Peminjaman ",
+          text: ". Maka kami selaku pelaksana bermaksud untuk mengajukan ",
         },
-        { text: roomName, bold: true },
+        { text: `Peminjaman ${roomName}`, bold: true },
         {
           text: ", demi terselenggaranya kegiatan yang akan kami laksanakan. Adapun kegiatan tersebut akan dilaksanakan pada :",
         },
@@ -205,7 +228,11 @@ export function buildLetterDocument(
         },
         { text: activityName, bold: true },
         {
-          text: ". Maka kami selaku pelaksana bermaksud untuk mengajukan Peminjaman Barang, demi terselenggaranya kegiatan yang akan kami laksanakan. Adapun kegiatan tersebut akan dilaksanakan pada :",
+          text: ". Maka kami selaku pelaksana bermaksud untuk mengajukan ",
+        },
+        { text: "Peminjaman Barang", bold: true },
+        {
+          text: ", demi terselenggaranya kegiatan yang akan kami laksanakan. Adapun kegiatan tersebut akan dilaksanakan pada :",
         },
       ];
       closingParagraph = [
@@ -243,20 +270,14 @@ export function buildLetterDocument(
           text: "Puji dan syukur senantiasa kita panjatkan kepada Tuhan Yang Maha Esa atas segala rahmat dan karunia-Nya yang melimpah kepada kita semua. Sehubungan dengan akan diadakannya acara ",
         },
         { text: activityName, bold: true },
-        { text: ". Maka kami mengharapkan kehadiran " },
-        { text: salutation, bold: true },
-        { text: " untuk " },
-        { text: purpose },
         {
-          text: " dalam acara tersebut. Adapun acara tersebut akan dilaksanakan pada :",
+          text: `. Maka kami mengharapkan kehadiran ${salutation} untuk ${purpose} dalam acara tersebut. Adapun acara tersebut akan dilaksanakan pada :`,
         },
       ];
       closingParagraph = [
         {
-          text: "Demikian surat undangan ini kami sampaikan, atas perhatian dan kehadiran ",
+          text: `Demikian surat undangan ini kami sampaikan, atas perhatian dan kehadiran ${salutation.toLowerCase()} kami ucapkan terima kasih.`,
         },
-        { text: salutation, bold: true },
-        { text: " kami ucapkan terima kasih." },
       ];
       signatureRows = [
         {
@@ -273,8 +294,8 @@ export function buildLetterDocument(
   return {
     letterhead,
     headerFields,
-    recipientLines:
-      recipientLines.length > 0 ? recipientLines : ["[Tujuan Surat]"],
+    recipientPrefix: "Yth.",
+    recipientLines,
     openingSalutation: "Dengan Hormat,",
     bodyParagraph,
     scheduleRows,

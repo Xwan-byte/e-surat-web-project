@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "@/lib/auth";
+import { getActiveSession } from "@/lib/auth-server";
 import { getNextSequenceNumber } from "@/lib/letters/server-data";
 
 export async function GET() {
-  const session = await getServerSession();
+  const session = await getActiveSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

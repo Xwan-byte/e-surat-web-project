@@ -3,7 +3,12 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-serif-display), Georgia, "Times New Roman", serif;
   --font-serif-formal: "Times New Roman", "Liberation Serif", Times, serif;
+}
+
+.font-display {
+  font-family: var(--font-serif-display), Georgia, "Times New Roman", serif;
 }
 
 .font-serif-formal {

@@ -17,12 +17,14 @@ async function main() {
       name: adminName,
       passwordHash,
       role: "ADMIN",
+      isActive: true,
     },
     create: {
       email: adminEmail,
       name: adminName,
       passwordHash,
       role: "ADMIN",
+      isActive: true,
     },
   });
 
@@ -45,7 +47,7 @@ async function main() {
     },
     {
       roleKey: "ketua_prodi",
-      title: "Ketua Program Studi Rekayasa Sistem Komputer",
+      title: "Ketua Program Studi\nRekayasa Sistem Komputer",
       name: "Joko Triyono, S.Kom., M.Cs.",
       idLabel: "NIK",
       idNumber: "89.0867.395.E",
@@ -53,7 +55,7 @@ async function main() {
     },
     {
       roleKey: "dekan_fsti",
-      title: "Dekan Fakultas Sains dan Teknologi Informasi",
+      title: "Dekan Fakultas\nSains dan Teknologi Informasi",
       name: "Dr. Ir. Amir Hamzah, M.T.",
       idLabel: "NIK",
       idNumber: "87.0563.319.E",

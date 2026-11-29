@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { FadeIn } from "@/components/ui/motion-primitives";
 import {
   FileDown,
   FileText,
@@ -276,23 +278,26 @@ export function LetterGeneratorClient({
     }
   }
 
+  const inputClass =
+    "w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] px-3 py-2 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E] focus:bg-white";
+
   return (
-    <div className="space-y-5">
+    <FadeIn className="space-y-5">
       {/* Top Bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:px-6">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-4 shadow-xs sm:flex-row sm:items-center sm:px-6">
         <div className="flex items-center gap-3">
           <Link
             href={savedId ? "/riwayat" : "/dashboard"}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] text-[#4A433B] transition-colors hover:bg-[#EFE9DC]"
             title="Kembali"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 sm:text-xl">
+            <h1 className="font-display text-lg font-bold text-[#24201B] sm:text-xl">
               {savedId ? "Edit Surat Resmi" : "Generator Surat Resmi"}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6B6257]">
               {activeCategory.label} •{" "}
               {activeCategory.hasAttachmentPage
                 ? "2 Halaman (Surat + Lampiran Barang)"
@@ -302,11 +307,13 @@ export function LetterGeneratorClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <motion.button
             type="button"
             disabled={saving}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800 disabled:opacity-60 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#232F3E] px-4 py-2 text-xs font-semibold text-[#FCFBF8] transition-colors hover:bg-[#19222E] disabled:opacity-60 sm:text-sm"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -314,13 +321,15 @@ export function LetterGeneratorClient({
               <Save className="h-4 w-4" />
             )}
             {savedId ? "Simpan Perubahan" : "Simpan ke Riwayat"}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
             disabled={exportingPdf}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-60 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#7D212B] px-3.5 py-2 text-xs font-semibold text-[#FCFBF8] transition-colors hover:bg-[#661922] disabled:opacity-60 sm:text-sm"
           >
             {exportingPdf ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -328,13 +337,15 @@ export function LetterGeneratorClient({
               <FileDown className="h-4 w-4" />
             )}
             Export PDF
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
             disabled={exportingDocx}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleDownloadDocx}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-800 disabled:opacity-60 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9D1C3] bg-[#F5F1E8] px-3.5 py-2 text-xs font-semibold text-[#232F3E] transition-colors hover:bg-[#EAE3D6] disabled:opacity-60 sm:text-sm"
           >
             {exportingDocx ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -342,7 +353,7 @@ export function LetterGeneratorClient({
               <FileText className="h-4 w-4" />
             )}
             Export DOCX
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -351,38 +362,42 @@ export function LetterGeneratorClient({
         {LETTER_CATEGORY_LIST.map((cat) => {
           const active = cat.id === form.category;
           return (
-            <button
+            <motion.button
               key={cat.id}
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => handleCategorySwitch(cat.id)}
-              className={`rounded-xl border px-3.5 py-2.5 text-left transition ${
+              className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                 active
-                  ? "border-slate-900 bg-slate-900 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[#232F3E] bg-[#232F3E] text-[#FCFBF8]"
+                  : "border-[#D9D1C3] bg-[#FCFBF8] text-[#4A433B] hover:border-[#9A7B3E] hover:bg-[#FAF7F0]"
               }`}
             >
               <p className="text-xs font-bold">{cat.shortLabel}</p>
               <p
                 className={`mt-0.5 line-clamp-1 text-[11px] ${
-                  active ? "text-slate-300" : "text-slate-500"
+                  active ? "text-[#D7CFC3]" : "text-[#6B6257]"
                 }`}
               >
-                {cat.hasAttachmentPage ? "Otomatis 2 Halaman" : "Format Standar A4"}
+                {cat.hasAttachmentPage
+                  ? "Otomatis 2 Halaman"
+                  : "Format Standar A4"}
               </p>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Mobile Tab Toggle */}
-      <div className="flex rounded-xl border border-slate-200 bg-white p-1 lg:hidden">
+      <div className="flex rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-1 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileTab("form")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-colors ${
             mobileTab === "form"
-              ? "bg-slate-900 text-white"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-[#232F3E] text-[#FCFBF8]"
+              : "text-[#574F46] hover:text-[#24201B]"
           }`}
         >
           <PenLine className="h-4 w-4" />
@@ -391,10 +406,10 @@ export function LetterGeneratorClient({
         <button
           type="button"
           onClick={() => setMobileTab("preview")}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-colors ${
             mobileTab === "preview"
-              ? "bg-slate-900 text-white"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-[#232F3E] text-[#FCFBF8]"
+              : "text-[#574F46] hover:text-[#24201B]"
           }`}
         >
           <Eye className="h-4 w-4" />
@@ -406,20 +421,20 @@ export function LetterGeneratorClient({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
         {/* Left: Form Input */}
         <div
-          className={`space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs ${
+          className={`space-y-5 rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-5 shadow-xs ${
             mobileTab === "preview" ? "hidden lg:block" : "block"
           }`}
         >
           {/* Penomoran & Tanggal */}
           <div>
-            <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h2 className="text-sm font-bold text-slate-900">
+            <div className="mb-3 flex items-center justify-between border-b border-[#EAE3D6] pb-2">
+              <h2 className="font-display text-sm font-bold text-[#24201B]">
                 1. Penomoran & Metadata Surat
               </h2>
               <button
                 type="button"
                 onClick={handleRegenerateNumber}
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200"
+                className="inline-flex items-center gap-1 rounded border border-[#D9D1C3] bg-[#F5F1E8] px-2.5 py-1 text-[11px] font-semibold text-[#4A433B] transition-colors hover:bg-[#EAE3D6]"
               >
                 <RefreshCw className="h-3 w-3" />
                 Auto Nomor
@@ -428,7 +443,7 @@ export function LetterGeneratorClient({
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Nomor Urut
                 </label>
                 <input
@@ -440,12 +455,12 @@ export function LetterGeneratorClient({
                       sequenceNumber: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Kode Pengurus / Panitia
                 </label>
                 <input
@@ -453,29 +468,29 @@ export function LetterGeneratorClient({
                   value={form.unitCode}
                   onChange={(e) => updateFields({ unitCode: e.target.value })}
                   placeholder="Sekretaris / Pan-MAKRAB"
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Tanggal Surat
                 </label>
                 <input
                   type="date"
                   value={form.letterDate}
                   onChange={(e) => updateFields({ letterDate: e.target.value })}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div className="mt-3">
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-medium text-slate-700">
+                <label className="text-xs font-medium text-[#574F46]">
                   Nomor Surat Lengkap (Bisa Edit Manual)
                 </label>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-[#6B6257]">
                   {formatIndonesianCityDate(letterhead.city, form.letterDate)}
                 </span>
               </div>
@@ -490,38 +505,38 @@ export function LetterGeneratorClient({
                   }));
                 }}
                 placeholder="029/Sekretaris/HIMAKOM/XI/2026"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                className="w-full rounded-lg border border-[#D9D1C3] bg-white px-3 py-2 font-mono text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E]"
               />
             </div>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Perihal (Hal)
                 </label>
                 <input
                   type="text"
                   value={form.subject}
                   onChange={(e) => updateFields({ subject: e.target.value })}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Lampiran (Lamp)
                 </label>
                 <input
                   type="text"
                   value={form.attachment}
                   onChange={(e) => updateFields({ attachment: e.target.value })}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div className="mt-3">
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-[#574F46]">
                 Tujuan Yth. (Multi-baris)
               </label>
               <textarea
@@ -529,20 +544,24 @@ export function LetterGeneratorClient({
                 value={form.recipient}
                 onChange={(e) => updateFields({ recipient: e.target.value })}
                 placeholder={activeCategory.recipientPlaceholder}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                className={inputClass}
               />
+              <p className="mt-1 text-[11px] text-[#6B6257]">
+                Baris pertama otomatis ditebalkan dan diakhiri &ldquo;di
+                Tempat&rdquo; bila belum dicantumkan.
+              </p>
             </div>
           </div>
 
           {/* Detail Kegiatan */}
           <div>
-            <h2 className="mb-3 border-b border-slate-100 pb-2 text-sm font-bold text-slate-900">
+            <h2 className="font-display mb-3 border-b border-[#EAE3D6] pb-2 text-sm font-bold text-[#24201B]">
               2. Detail Kegiatan & Pelaksanaan
             </h2>
 
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Nama Kegiatan
                 </label>
                 <input
@@ -551,15 +570,14 @@ export function LetterGeneratorClient({
                   onChange={(e) =>
                     updateFields({ activityName: e.target.value })
                   }
-                  placeholder="Contoh: Malam Keakraban (MAKRAB) RSK 2026"
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  placeholder="Contoh: WORKSHOP “Public Speaking” - Pertemuan 2"
+                  className={inputClass}
                 />
               </div>
 
-              {/* Category-specific fields */}
               {form.category === "peminjaman_ruangan" && (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                  <label className="mb-1 block text-xs font-medium text-[#574F46]">
                     Ruangan yang Dipinjam
                   </label>
                   <input
@@ -572,7 +590,7 @@ export function LetterGeneratorClient({
                       }))
                     }
                     placeholder="Contoh: Ruang Sharing Section"
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                    className={inputClass}
                   />
                 </div>
               )}
@@ -580,7 +598,7 @@ export function LetterGeneratorClient({
               {form.category === "undangan" && (
                 <>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">
+                    <label className="mb-1 block text-xs font-medium text-[#574F46]">
                       Sapaan Penerima
                     </label>
                     <div className="mb-2 flex flex-wrap gap-1.5">
@@ -594,10 +612,10 @@ export function LetterGeneratorClient({
                               payload: { ...prev.payload, salutation: preset },
                             }))
                           }
-                          className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                          className={`rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
                             form.payload.salutation === preset
-                              ? "border-blue-600 bg-blue-50 text-blue-800"
-                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                              ? "border-[#232F3E] bg-[#232F3E] text-[#FCFBF8]"
+                              : "border-[#D9D1C3] bg-[#F8F5EE] text-[#4A433B] hover:bg-[#EFE9DC]"
                           }`}
                         >
                           {preset}
@@ -617,12 +635,12 @@ export function LetterGeneratorClient({
                         }))
                       }
                       placeholder="Bapak / Ibu / Bapak/Ibu / Saudara/i"
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-700">
+                    <label className="mb-1 block text-xs font-medium text-[#574F46]">
                       Keterangan / Tujuan Mengundang
                     </label>
                     <textarea
@@ -638,7 +656,7 @@ export function LetterGeneratorClient({
                         }))
                       }
                       placeholder="mendengarkan serta menanggapi secara langsung aspirasi mahasiswa Rekayasa Sistem Komputer"
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                      className={inputClass}
                     />
                   </div>
                 </>
@@ -646,26 +664,24 @@ export function LetterGeneratorClient({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-medium text-slate-700">
-                      Hari / Tanggal Pelaksanaan
-                    </label>
-                  </div>
+                  <label className="mb-1 block text-xs font-medium text-[#574F46]">
+                    Hari / Tanggal Pelaksanaan
+                  </label>
                   <input
                     type="date"
                     value={form.activityDate}
                     onChange={(e) =>
                       updateFields({ activityDate: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                    className={inputClass}
                   />
-                  <p className="mt-1 text-[11px] font-medium text-blue-700">
+                  <p className="mt-1 text-[11px] font-medium text-[#5C4524]">
                     {formatIndonesianScheduleDate(form.activityDate)}
                   </p>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                  <label className="mb-1 block text-xs font-medium text-[#574F46]">
                     Waktu Pelaksanaan
                   </label>
                   <input
@@ -675,13 +691,13 @@ export function LetterGeneratorClient({
                       updateFields({ activityTime: e.target.value })
                     }
                     placeholder={activeCategory.activityTimePlaceholder}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-[#574F46]">
                   Tempat Pelaksanaan
                 </label>
                 <input
@@ -691,28 +707,28 @@ export function LetterGeneratorClient({
                     updateFields({ activityPlace: e.target.value })
                   }
                   placeholder={activeCategory.activityPlacePlaceholder}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
 
-          {/* Dynamic Borrowed Items for Peminjaman Barang */}
+          {/* Dynamic Borrowed Items */}
           {form.category === "peminjaman_barang" && (
             <div>
-              <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
+              <div className="mb-3 flex items-center justify-between border-b border-[#EAE3D6] pb-2">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="font-display text-sm font-bold text-[#24201B]">
                     3. Daftar Perlengkapan (Halaman 2 Lampiran)
                   </h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#6B6257]">
                     Otomatis dicetak pada halaman kedua dengan kop surat lengkap.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={addBorrowedItem}
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D9D1C3] bg-[#F5F1E8] px-2.5 py-1.5 text-xs font-semibold text-[#232F3E] transition-colors hover:bg-[#EAE3D6]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Tambah Barang
@@ -723,9 +739,9 @@ export function LetterGeneratorClient({
                 {(form.payload.items ?? []).map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5"
+                    className="flex items-center gap-2 rounded-lg border border-[#E6DFD3] bg-[#F8F5EE] p-2.5"
                   >
-                    <span className="w-6 text-center text-xs font-bold text-slate-500">
+                    <span className="w-6 text-center text-xs font-bold text-[#6B6257]">
                       {idx + 1}.
                     </span>
                     <input
@@ -734,8 +750,8 @@ export function LetterGeneratorClient({
                       onChange={(e) =>
                         updateBorrowedItem(idx, "name", e.target.value)
                       }
-                      placeholder="Nama barang (mis. Sound System)"
-                      className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none focus:border-blue-600"
+                      placeholder="Nama barang (mis. Sound/Speaker Bluetooth)"
+                      className="min-w-0 flex-1 rounded-lg border border-[#D9D1C3] bg-white px-2.5 py-1.5 text-sm text-[#24201B] outline-none focus:border-[#232F3E]"
                     />
                     <input
                       type="text"
@@ -743,13 +759,13 @@ export function LetterGeneratorClient({
                       onChange={(e) =>
                         updateBorrowedItem(idx, "quantity", e.target.value)
                       }
-                      placeholder="Jumlah (mis. 2 Unit)"
-                      className="w-28 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none focus:border-blue-600 sm:w-32"
+                      placeholder="Jumlah (mis. 1)"
+                      className="w-24 rounded-lg border border-[#D9D1C3] bg-white px-2.5 py-1.5 text-sm text-[#24201B] outline-none focus:border-[#232F3E] sm:w-28"
                     />
                     <button
                       type="button"
                       onClick={() => removeBorrowedItem(idx)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-lg p-1.5 text-[#8C8275] transition-colors hover:bg-[#FAF0F1] hover:text-[#7D212B]"
                       aria-label="Hapus baris barang"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -763,7 +779,7 @@ export function LetterGeneratorClient({
 
         {/* Right: Live A4 Preview */}
         <div
-          className={`rounded-2xl border border-slate-200 bg-slate-100/80 p-3 sm:p-5 lg:sticky lg:top-20 ${
+          className={`rounded-xl border border-[#D9D1C3] bg-[#EDE7DB] p-3 sm:p-5 lg:sticky lg:top-20 ${
             mobileTab === "form" ? "hidden lg:block" : "block"
           }`}
         >
@@ -774,6 +790,6 @@ export function LetterGeneratorClient({
           />
         </div>
       </div>
-    </div>
+    </FadeIn>
   );
 }

@@ -46,6 +46,16 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!user.isActive) {
+      return NextResponse.json(
+        {
+          error:
+            "Akun Anda belum diaktifkan atau sedang dinonaktifkan oleh Admin.",
+        },
+        { status: 403 }
+      );
+    }
+
     const token = await signSessionToken({
       userId: user.id,
       email: user.email,

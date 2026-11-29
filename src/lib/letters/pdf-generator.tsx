@@ -10,6 +10,7 @@ import {
 } from "@react-pdf/renderer";
 import {
   buildLetterDocument,
+  KOP_SURAT_STYLE,
   type BuiltLetterDocument,
 } from "./content";
 import type {
@@ -22,31 +23,31 @@ const styles = StyleSheet.create({
   page: {
     fontFamily: "Times-Roman",
     fontSize: 11,
-    lineHeight: 1.42,
-    paddingTop: 34,
-    paddingBottom: 42,
+    lineHeight: 1.35,
+    paddingTop: 28,
+    paddingBottom: 28,
     paddingHorizontal: 52,
     color: "#000000",
     backgroundColor: "#FFFFFF",
   },
   kopWrapper: {
-    marginBottom: 14,
+    marginBottom: 10,
   },
   kopRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingBottom: 6,
+    paddingBottom: 5,
   },
   kopLogoBox: {
-    width: 56,
-    height: 56,
+    width: Math.round(KOP_SURAT_STYLE.logoSizePx * 0.75) + 4,
+    height: Math.round(KOP_SURAT_STYLE.logoSizePx * 0.75) + 4,
     alignItems: "center",
     justifyContent: "center",
   },
   kopLogo: {
-    width: 54,
-    height: 54,
+    width: Math.round(KOP_SURAT_STYLE.logoSizePx * 0.75),
+    height: Math.round(KOP_SURAT_STYLE.logoSizePx * 0.75),
     objectFit: "contain",
   },
   kopCenter: {
@@ -56,24 +57,28 @@ const styles = StyleSheet.create({
   },
   kopUni: {
     fontFamily: "Times-Bold",
-    fontSize: 12,
+    fontSize: KOP_SURAT_STYLE.titleFontSizePt,
     lineHeight: 1.2,
   },
   kopFac: {
     fontFamily: "Times-Bold",
-    fontSize: 11,
+    fontSize: KOP_SURAT_STYLE.titleFontSizePt,
     lineHeight: 1.2,
   },
   kopOrg: {
     fontFamily: "Times-Bold",
-    fontSize: 10.5,
+    fontSize: KOP_SURAT_STYLE.titleFontSizePt,
     lineHeight: 1.2,
   },
   kopEmail: {
-    fontFamily: "Times-Roman",
-    fontSize: 9,
+    fontFamily: "Times-Italic",
+    fontSize: KOP_SURAT_STYLE.emailFontSizePt,
     lineHeight: 1.2,
     marginTop: 2,
+  },
+  kopEmailAddress: {
+    color: "#0563C1",
+    textDecoration: "underline",
   },
   borderThick: {
     borderBottomWidth: 2.5,
@@ -85,14 +90,14 @@ const styles = StyleSheet.create({
     borderBottomColor: "#000000",
   },
   metaTable: {
-    marginBottom: 12,
+    marginBottom: 9,
   },
   metaRow: {
     flexDirection: "row",
     marginBottom: 1.5,
   },
   metaLabel: {
-    width: 48,
+    width: 44,
   },
   metaColon: {
     width: 12,
@@ -101,27 +106,31 @@ const styles = StyleSheet.create({
   metaValue: {
     flex: 1,
   },
+  metaValueBold: {
+    flex: 1,
+    fontFamily: "Times-Bold",
+  },
   recipientBlock: {
-    marginBottom: 14,
-    lineHeight: 1.32,
+    marginBottom: 10,
+    lineHeight: 1.28,
   },
   recipientFirst: {
     fontFamily: "Times-Bold",
   },
   opening: {
-    marginBottom: 6,
+    marginBottom: 5,
   },
   paragraph: {
-    marginBottom: 10,
+    marginBottom: 8,
     textAlign: "justify",
-    textIndent: 28,
+    textIndent: 32,
   },
   boldText: {
     fontFamily: "Times-Bold",
   },
   scheduleTable: {
-    marginLeft: 28,
-    marginBottom: 10,
+    marginLeft: 42,
+    marginBottom: 8,
   },
   scheduleRow: {
     flexDirection: "row",
@@ -138,9 +147,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   closing: {
-    marginBottom: 20,
+    marginBottom: 14,
     textAlign: "justify",
-    textIndent: 28,
+    textIndent: 32,
   },
   cityDate: {
     textAlign: "right",
@@ -148,51 +157,59 @@ const styles = StyleSheet.create({
   },
   sigOrgHeader: {
     textAlign: "center",
-    fontFamily: "Times-Bold",
-    lineHeight: 1.3,
-    marginBottom: 16,
+    lineHeight: 1.25,
+    marginBottom: 10,
   },
   sigRowTwoCol: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 18,
+    marginBottom: 8,
   },
   sigRowCenter: {
     flexDirection: "row",
     justifyContent: "center",
-    marginBottom: 10,
+    marginBottom: 4,
   },
   sigColHalf: {
     width: "46%",
     textAlign: "center",
     fontSize: 10.5,
-    lineHeight: 1.25,
+    lineHeight: 1.22,
   },
   sigColCenter: {
     width: "60%",
     textAlign: "center",
     fontSize: 10.5,
-    lineHeight: 1.25,
+    lineHeight: 1.22,
+  },
+  sigPrefixItalic: {
+    fontFamily: "Times-Italic",
+    marginBottom: 2,
   },
   sigTitleBox: {
-    minHeight: 28,
+    minHeight: 24,
+    fontFamily: "Times-Bold",
   },
   sigSpace: {
-    height: 46,
+    height: 40,
   },
   sigName: {
     fontFamily: "Times-Bold",
     textDecoration: "underline",
   },
+  sigIdBold: {
+    fontFamily: "Times-Bold",
+  },
   lampiranLabel: {
-    marginBottom: 12,
+    fontFamily: "Times-Italic",
+    marginBottom: 10,
     fontSize: 11,
   },
   lampiranTitle: {
     fontFamily: "Times-Bold",
-    fontSize: 12,
+    fontSize: 11.5,
     textAlign: "center",
-    marginBottom: 14,
+    marginBottom: 12,
   },
   table: {
     width: "100%",
@@ -204,14 +221,14 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#FFFFFF",
   },
   thNo: {
     width: "10%",
     borderRightWidth: 1,
     borderBottomWidth: 1,
     borderColor: "#000000",
-    padding: 6,
+    padding: 5,
     fontFamily: "Times-Bold",
     textAlign: "center",
   },
@@ -220,15 +237,15 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderBottomWidth: 1,
     borderColor: "#000000",
-    padding: 6,
+    padding: 5,
     fontFamily: "Times-Bold",
-    textAlign: "left",
+    textAlign: "center",
   },
   thQty: {
     width: "24%",
     borderBottomWidth: 1,
     borderColor: "#000000",
-    padding: 6,
+    padding: 5,
     fontFamily: "Times-Bold",
     textAlign: "center",
   },
@@ -246,7 +263,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: "#000000",
     padding: 5,
-    textAlign: "left",
+    textAlign: "center",
   },
   tdQty: {
     width: "24%",
@@ -267,7 +284,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderColor: "#000000",
     padding: 5,
-    textAlign: "left",
+    textAlign: "center",
   },
   tdLastQty: {
     width: "24%",
@@ -299,7 +316,10 @@ function PdfKopSurat({
           <Text style={styles.kopFac}>{letterhead.faculty}</Text>
           <Text style={styles.kopOrg}>{letterhead.department}</Text>
           <Text style={styles.kopOrg}>{letterhead.organization}</Text>
-          <Text style={styles.kopEmail}>E-mail: {letterhead.email}</Text>
+          <Text style={styles.kopEmail}>
+            E-mail :{" "}
+            <Text style={styles.kopEmailAddress}>{letterhead.email}</Text>
+          </Text>
         </View>
         <View style={styles.kopLogoBox}>
           {himakomLogo ? (
@@ -337,13 +357,15 @@ function LetterPdfDocument({
             <View key={field.label} style={styles.metaRow}>
               <Text style={styles.metaLabel}>{field.label}</Text>
               <Text style={styles.metaColon}>:</Text>
-              <Text style={styles.metaValue}>{field.value}</Text>
+              <Text style={field.bold ? styles.metaValueBold : styles.metaValue}>
+                {field.value}
+              </Text>
             </View>
           ))}
         </View>
 
         <View style={styles.recipientBlock}>
-          <Text>Kepada Yth.</Text>
+          <Text>{doc.recipientPrefix}</Text>
           {doc.recipientLines.map((line, idx) => (
             <Text key={idx} style={idx === 0 ? styles.recipientFirst : undefined}>
               {line}
@@ -396,6 +418,7 @@ function LetterPdfDocument({
         {doc.signatureRows.map((row, rIdx) => (
           <View
             key={rIdx}
+            wrap={false}
             style={row.centered ? styles.sigRowCenter : styles.sigRowTwoCol}
           >
             {row.columns.map((col, cIdx) => (
@@ -403,13 +426,17 @@ function LetterPdfDocument({
                 key={cIdx}
                 style={row.centered ? styles.sigColCenter : styles.sigColHalf}
               >
-                {col.prefix ? <Text>{col.prefix}</Text> : null}
+                {col.prefix ? (
+                  <Text style={styles.sigPrefixItalic}>{col.prefix}</Text>
+                ) : null}
                 <View style={styles.sigTitleBox}>
-                  <Text>{col.signatory.title}</Text>
+                  {col.signatory.title.split("\n").map((line, lIdx) => (
+                    <Text key={lIdx}>{line}</Text>
+                  ))}
                 </View>
                 <View style={styles.sigSpace} />
                 <Text style={styles.sigName}>{col.signatory.name}</Text>
-                <Text>
+                <Text style={styles.sigIdBold}>
                   {col.signatory.idLabel}. {col.signatory.idNumber}
                 </Text>
               </View>
