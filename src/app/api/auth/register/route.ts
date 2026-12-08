@@ -11,7 +11,16 @@ const registerSchema = z
       .trim()
       .min(2, "Nama lengkap minimal 2 karakter")
       .max(100, "Nama terlalu panjang"),
-    email: z.string().trim().email("Format email tidak valid").max(120),
+    username: z
+      .string()
+      .trim()
+      .min(3, "Username minimal 3 karakter")
+      .max(60, "Username maksimal 60 karakter"),
+    committeeName: z
+      .string()
+      .trim()
+      .min(2, "Nama kepanitiaan wajib diisi (mis. PANITIA MAKRAB)")
+      .max(100),
     password: z
       .string()
       .min(8, "Password minimal 8 karakter")
@@ -39,12 +48,13 @@ export async function POST(request: Request) {
     }
 
     const name = sanitizeText(parsed.data.name);
-    const email = sanitizeText(parsed.data.email).toLowerCase();
+    const username = sanitizeText(parsed.data.username).toLowerCase();
+    const committeeName = sanitizeText(parsed.data.committeeName).toUpperCase();
 
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({ where: { username } });
     if (existing) {
       return NextResponse.json(
-        { error: "Email tersebut sudah terdaftar di sistem." },
+        { error: "Username tersebut sudah digunakan. Silakan pilih username lain." },
         { status: 409 }
       );
     }
@@ -54,17 +64,18 @@ export async function POST(request: Request) {
     await prisma.user.create({
       data: {
         name,
-        email,
+        username,
         passwordHash,
-        role: "USER",
-        isActive: false, // Menunggu aktivasi Admin agar akses sistem tetap aman
+        role: "PANITIA",
+        committeeName,
+        isActive: true,
       },
     });
 
     return NextResponse.json(
       {
         message:
-          "Pendaftaran berhasil. Silakan hubungi Admin untuk mengaktifkan akun Anda sebelum login.",
+          "Pendaftaran Sekretaris Panitia berhasil. Akun Anda sudah aktif dan dapat langsung digunakan untuk login.",
       },
       { status: 201 }
     );

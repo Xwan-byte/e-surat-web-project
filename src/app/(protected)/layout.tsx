@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getActiveSession } from "@/lib/auth-server";
+import { getAppBranding } from "@/lib/letters/server-data";
 import { AppShell } from "@/components/layout/app-shell";
 
 async function AuthenticatedLayoutContent({
@@ -8,7 +9,11 @@ async function AuthenticatedLayoutContent({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getActiveSession();
+  const [session, branding] = await Promise.all([
+    getActiveSession(),
+    getAppBranding(),
+  ]);
+
   if (!session) {
     redirect("/login");
   }
@@ -17,9 +22,11 @@ async function AuthenticatedLayoutContent({
     <AppShell
       user={{
         name: session.name,
-        email: session.email,
+        username: session.username,
         role: session.role,
+        committeeName: session.committeeName,
       }}
+      appLogoDataUrl={branding.appLogoDataUrl}
     >
       {children}
     </AppShell>

@@ -13,6 +13,7 @@ import {
   KOP_SURAT_STYLE,
   type BuiltLetterDocument,
 } from "./content";
+import { formatRupiah } from "./format";
 import type {
   LetterFormValues,
   LetterheadData,
@@ -55,20 +56,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 6,
   },
-  kopUni: {
+  kopTitle: {
     fontFamily: "Times-Bold",
     fontSize: KOP_SURAT_STYLE.titleFontSizePt,
-    lineHeight: 1.2,
-  },
-  kopFac: {
-    fontFamily: "Times-Bold",
-    fontSize: KOP_SURAT_STYLE.titleFontSizePt,
-    lineHeight: 1.2,
-  },
-  kopOrg: {
-    fontFamily: "Times-Bold",
-    fontSize: KOP_SURAT_STYLE.titleFontSizePt,
-    lineHeight: 1.2,
+    lineHeight: 1.18,
   },
   kopEmail: {
     fontFamily: "Times-Italic",
@@ -147,7 +138,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   closing: {
-    marginBottom: 14,
+    marginBottom: 12,
     textAlign: "justify",
     textIndent: 32,
   },
@@ -160,15 +151,22 @@ const styles = StyleSheet.create({
     lineHeight: 1.25,
     marginBottom: 10,
   },
+  sigRowWrapper: {
+    marginBottom: 6,
+  },
+  sigGroupPrefix: {
+    fontFamily: "Times-Italic",
+    textAlign: "center",
+    marginBottom: 4,
+    fontSize: 10.5,
+  },
   sigRowTwoCol: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 8,
   },
   sigRowCenter: {
     flexDirection: "row",
     justifyContent: "center",
-    marginBottom: 4,
   },
   sigColHalf: {
     width: "46%",
@@ -191,7 +189,7 @@ const styles = StyleSheet.create({
     fontFamily: "Times-Bold",
   },
   sigSpace: {
-    height: 40,
+    height: 38,
   },
   sigName: {
     fontFamily: "Times-Bold",
@@ -202,94 +200,56 @@ const styles = StyleSheet.create({
   },
   lampiranLabel: {
     fontFamily: "Times-Italic",
-    marginBottom: 10,
+    marginBottom: 8,
     fontSize: 11,
   },
   lampiranTitle: {
     fontFamily: "Times-Bold",
     fontSize: 11.5,
     textAlign: "center",
-    marginBottom: 12,
+    marginBottom: 10,
+  },
+  lampiranDesc: {
+    fontSize: 11,
+    textAlign: "justify",
+    marginBottom: 10,
   },
   table: {
     width: "100%",
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderColor: "#000000",
+    marginBottom: 10,
   },
   tableRow: {
     flexDirection: "row",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
   },
   tableHeaderRow: {
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
-  },
-  thNo: {
-    width: "10%",
-    borderRightWidth: 1,
     borderBottomWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
+    borderBottomColor: "#000000",
+  },
+  yellowRow: {
+    flexDirection: "row",
+    backgroundColor: "#FFFF00",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     fontFamily: "Times-Bold",
-    textAlign: "center",
   },
-  thName: {
-    width: "66%",
-    borderRightWidth: 1,
+  sectionBanner: {
+    padding: 4,
     borderBottomWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
+    borderBottomColor: "#000000",
     fontFamily: "Times-Bold",
-    textAlign: "center",
+    fontSize: 10,
   },
-  thQty: {
-    width: "24%",
-    borderBottomWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
-    fontFamily: "Times-Bold",
-    textAlign: "center",
-  },
-  tdNo: {
-    width: "10%",
+  cellBorderRight: {
     borderRightWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
-    textAlign: "center",
-  },
-  tdName: {
-    width: "66%",
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
-    textAlign: "center",
-  },
-  tdQty: {
-    width: "24%",
-    borderBottomWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
-    textAlign: "center",
-  },
-  tdLastNo: {
-    width: "10%",
-    borderRightWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
-    textAlign: "center",
-  },
-  tdLastName: {
-    width: "66%",
-    borderRightWidth: 1,
-    borderColor: "#000000",
-    padding: 5,
-    textAlign: "center",
-  },
-  tdLastQty: {
-    width: "24%",
-    padding: 5,
-    textAlign: "center",
+    borderRightColor: "#000000",
   },
 });
 
@@ -312,10 +272,13 @@ function PdfKopSurat({
           ) : null}
         </View>
         <View style={styles.kopCenter}>
-          <Text style={styles.kopUni}>{letterhead.university}</Text>
-          <Text style={styles.kopFac}>{letterhead.faculty}</Text>
-          <Text style={styles.kopOrg}>{letterhead.department}</Text>
-          <Text style={styles.kopOrg}>{letterhead.organization}</Text>
+          <Text style={styles.kopTitle}>{letterhead.university}</Text>
+          <Text style={styles.kopTitle}>{letterhead.faculty}</Text>
+          <Text style={styles.kopTitle}>{letterhead.department}</Text>
+          <Text style={styles.kopTitle}>{letterhead.organization}</Text>
+          {letterhead.committeeLine ? (
+            <Text style={styles.kopTitle}>{letterhead.committeeLine}</Text>
+          ) : null}
           <Text style={styles.kopEmail}>
             E-mail :{" "}
             <Text style={styles.kopEmailAddress}>{letterhead.email}</Text>
@@ -343,6 +306,21 @@ function LetterPdfDocument({
   akprindLogo: string;
   himakomLogo: string;
 }) {
+  const rab = doc.budgetPlan;
+  const sectionTotals =
+    rab?.expenseSections.map((sec) => ({
+      title: sec.title,
+      subtotal: sec.items.reduce(
+        (sum, it) => sum + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+        0
+      ),
+    })) ?? [];
+  const totalExpense = sectionTotals.reduce((s, x) => s + x.subtotal, 0);
+  const totalIncome = (rab?.incomeItems ?? []).reduce(
+    (s, x) => s + (Number(x.total) || 0),
+    0
+  );
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -367,7 +345,10 @@ function LetterPdfDocument({
         <View style={styles.recipientBlock}>
           <Text>{doc.recipientPrefix}</Text>
           {doc.recipientLines.map((line, idx) => (
-            <Text key={idx} style={idx === 0 ? styles.recipientFirst : undefined}>
+            <Text
+              key={idx}
+              style={idx === 0 ? styles.recipientFirst : undefined}
+            >
               {line}
             </Text>
           ))}
@@ -375,27 +356,31 @@ function LetterPdfDocument({
 
         <Text style={styles.opening}>{doc.openingSalutation}</Text>
 
-        <Text style={styles.paragraph}>
-          {doc.bodyParagraph.map((seg, idx) =>
-            seg.bold ? (
-              <Text key={idx} style={styles.boldText}>
-                {seg.text}
-              </Text>
-            ) : (
-              <Text key={idx}>{seg.text}</Text>
-            )
-          )}
-        </Text>
+        {doc.bodyParagraphs.map((paragraph, pIdx) => (
+          <Text key={pIdx} style={styles.paragraph}>
+            {paragraph.map((seg, idx) =>
+              seg.bold ? (
+                <Text key={idx} style={styles.boldText}>
+                  {seg.text}
+                </Text>
+              ) : (
+                <Text key={idx}>{seg.text}</Text>
+              )
+            )}
+          </Text>
+        ))}
 
-        <View style={styles.scheduleTable}>
-          {doc.scheduleRows.map((row) => (
-            <View key={row.label} style={styles.scheduleRow}>
-              <Text style={styles.scheduleLabel}>{row.label}</Text>
-              <Text style={styles.scheduleColon}>:</Text>
-              <Text style={styles.scheduleValue}>{row.value}</Text>
-            </View>
-          ))}
-        </View>
+        {doc.scheduleRows.length > 0 && (
+          <View style={styles.scheduleTable}>
+            {doc.scheduleRows.map((row) => (
+              <View key={row.label} style={styles.scheduleRow}>
+                <Text style={styles.scheduleLabel}>{row.label}</Text>
+                <Text style={styles.scheduleColon}>:</Text>
+                <Text style={styles.scheduleValue}>{row.value}</Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         <Text style={styles.closing}>
           {doc.closingParagraph.map((seg, idx) =>
@@ -411,77 +396,547 @@ function LetterPdfDocument({
 
         <Text style={styles.cityDate}>{doc.cityDateText}</Text>
         <View style={styles.sigOrgHeader}>
-          <Text>{doc.signatureOrgLines[0]}</Text>
-          <Text>{doc.signatureOrgLines[1]}</Text>
+          {doc.signatureOrgLines.map((line, idx) => (
+            <Text key={idx}>{line}</Text>
+          ))}
         </View>
 
         {doc.signatureRows.map((row, rIdx) => (
-          <View
-            key={rIdx}
-            wrap={false}
-            style={row.centered ? styles.sigRowCenter : styles.sigRowTwoCol}
-          >
-            {row.columns.map((col, cIdx) => (
-              <View
-                key={cIdx}
-                style={row.centered ? styles.sigColCenter : styles.sigColHalf}
-              >
-                {col.prefix ? (
-                  <Text style={styles.sigPrefixItalic}>{col.prefix}</Text>
-                ) : null}
-                <View style={styles.sigTitleBox}>
-                  {col.signatory.title.split("\n").map((line, lIdx) => (
-                    <Text key={lIdx}>{line}</Text>
-                  ))}
+          <View key={rIdx} wrap={false} style={styles.sigRowWrapper}>
+            {row.groupPrefix ? (
+              <Text style={styles.sigGroupPrefix}>{row.groupPrefix}</Text>
+            ) : null}
+            <View
+              style={row.centered ? styles.sigRowCenter : styles.sigRowTwoCol}
+            >
+              {row.columns.map((col, cIdx) => (
+                <View
+                  key={cIdx}
+                  style={row.centered ? styles.sigColCenter : styles.sigColHalf}
+                >
+                  {col.prefix ? (
+                    <Text style={styles.sigPrefixItalic}>{col.prefix}</Text>
+                  ) : null}
+                  <View style={styles.sigTitleBox}>
+                    {col.signatory.title.split("\n").map((line, lIdx) => (
+                      <Text key={lIdx}>{line}</Text>
+                    ))}
+                  </View>
+                  <View style={styles.sigSpace} />
+                  <Text style={styles.sigName}>{col.signatory.name}</Text>
+                  <Text style={styles.sigIdBold}>
+                    {col.signatory.idLabel}. {col.signatory.idNumber}
+                  </Text>
                 </View>
-                <View style={styles.sigSpace} />
-                <Text style={styles.sigName}>{col.signatory.name}</Text>
-                <Text style={styles.sigIdBold}>
-                  {col.signatory.idLabel}. {col.signatory.idNumber}
-                </Text>
-              </View>
-            ))}
+              ))}
+            </View>
           </View>
         ))}
       </Page>
 
-      {doc.hasAttachmentPage && (
+      {/* Lampiran Peminjaman Barang */}
+      {doc.attachmentMode === "barang" && (
         <Page size="A4" style={styles.page}>
           <PdfKopSurat
             letterhead={doc.letterhead}
             akprindLogo={akprindLogo}
             himakomLogo={himakomLogo}
           />
-
           <Text style={styles.lampiranLabel}>Lampiran</Text>
           <Text style={styles.lampiranTitle}>
             DAFTAR PERLENGKAPAN YANG DIPINJAM
           </Text>
-
           <View style={styles.table}>
             <View style={styles.tableHeaderRow}>
-              <Text style={styles.thNo}>No</Text>
-              <Text style={styles.thName}>Nama Barang</Text>
-              <Text style={styles.thQty}>Jumlah</Text>
+              <Text
+                style={[
+                  styles.cellBorderRight,
+                  {
+                    width: "10%",
+                    padding: 5,
+                    fontFamily: "Times-Bold",
+                    textAlign: "center",
+                  },
+                ]}
+              >
+                No
+              </Text>
+              <Text
+                style={[
+                  styles.cellBorderRight,
+                  {
+                    width: "66%",
+                    padding: 5,
+                    fontFamily: "Times-Bold",
+                    textAlign: "center",
+                  },
+                ]}
+              >
+                Nama Barang
+              </Text>
+              <Text
+                style={{
+                  width: "24%",
+                  padding: 5,
+                  fontFamily: "Times-Bold",
+                  textAlign: "center",
+                }}
+              >
+                Jumlah
+              </Text>
             </View>
-            {doc.attachmentItems.map((item, idx) => {
-              const isLast = idx === doc.attachmentItems.length - 1;
-              return (
+            {doc.attachmentItems.map((item, idx) => (
+              <View key={idx} style={styles.tableRow}>
+                <Text
+                  style={[
+                    styles.cellBorderRight,
+                    { width: "10%", padding: 5, textAlign: "center" },
+                  ]}
+                >
+                  {idx + 1}
+                </Text>
+                <Text
+                  style={[
+                    styles.cellBorderRight,
+                    { width: "66%", padding: 5, textAlign: "center" },
+                  ]}
+                >
+                  {item.name || "-"}
+                </Text>
+                <Text style={{ width: "24%", padding: 5, textAlign: "center" }}>
+                  {item.quantity || "-"}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </Page>
+      )}
+
+      {/* Lampiran Kustom (Peminjaman Ruangan / Undangan) */}
+      {doc.attachmentMode === "custom" && doc.customAttachment && (
+        <Page size="A4" style={styles.page}>
+          <PdfKopSurat
+            letterhead={doc.letterhead}
+            akprindLogo={akprindLogo}
+            himakomLogo={himakomLogo}
+          />
+          <Text style={styles.lampiranLabel}>Lampiran</Text>
+          <Text style={styles.lampiranTitle}>
+            {(doc.customAttachment.title || "LAMPIRAN").toUpperCase()}
+          </Text>
+          {doc.customAttachment.description?.trim() ? (
+            <Text style={styles.lampiranDesc}>
+              {doc.customAttachment.description}
+            </Text>
+          ) : null}
+          {doc.customAttachment.rows.length > 0 && (
+            <View style={styles.table}>
+              <View style={styles.tableHeaderRow}>
+                <Text
+                  style={[
+                    styles.cellBorderRight,
+                    {
+                      width: "10%",
+                      padding: 5,
+                      fontFamily: "Times-Bold",
+                      textAlign: "center",
+                    },
+                  ]}
+                >
+                  No
+                </Text>
+                <Text
+                  style={[
+                    styles.cellBorderRight,
+                    {
+                      width: "40%",
+                      padding: 5,
+                      fontFamily: "Times-Bold",
+                      textAlign: "center",
+                    },
+                  ]}
+                >
+                  {doc.customAttachment.col1Label || "Uraian"}
+                </Text>
+                <Text
+                  style={{
+                    width: "50%",
+                    padding: 5,
+                    fontFamily: "Times-Bold",
+                    textAlign: "center",
+                  }}
+                >
+                  {doc.customAttachment.col2Label || "Keterangan"}
+                </Text>
+              </View>
+              {doc.customAttachment.rows.map((row, idx) => (
                 <View key={idx} style={styles.tableRow}>
-                  <Text style={isLast ? styles.tdLastNo : styles.tdNo}>
+                  <Text
+                    style={[
+                      styles.cellBorderRight,
+                      { width: "10%", padding: 5, textAlign: "center" },
+                    ]}
+                  >
                     {idx + 1}
                   </Text>
-                  <Text style={isLast ? styles.tdLastName : styles.tdName}>
-                    {item.name || "-"}
+                  <Text
+                    style={[
+                      styles.cellBorderRight,
+                      { width: "40%", padding: 5 },
+                    ]}
+                  >
+                    {row.col1 || "-"}
                   </Text>
-                  <Text style={isLast ? styles.tdLastQty : styles.tdQty}>
-                    {item.quantity || "-"}
+                  <Text style={{ width: "50%", padding: 5 }}>
+                    {row.col2 || "-"}
                   </Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </Page>
+      )}
+
+      {/* Lampiran RAB (Permohonan Pencairan Dana) */}
+      {doc.attachmentMode === "rab" && rab && (
+        <>
+          <Page size="A4" style={styles.page}>
+            <PdfKopSurat
+              letterhead={doc.letterhead}
+              akprindLogo={akprindLogo}
+              himakomLogo={himakomLogo}
+            />
+            <Text style={styles.lampiranLabel}>Lampiran</Text>
+            <View style={styles.lampiranTitle}>
+              <Text>RENCANA ANGGARAN DANA</Text>
+              <Text>{rab.subtitle.toUpperCase()}</Text>
+            </View>
+
+            {rab.expenseSections.map((sec, sIdx) => {
+              const subtotal = sectionTotals[sIdx]?.subtotal ?? 0;
+              return (
+                <View key={sIdx} wrap={false} style={styles.table}>
+                  <Text style={styles.sectionBanner}>{sec.title}</Text>
+                  <View style={styles.tableHeaderRow}>
+                    <Text
+                      style={[
+                        styles.cellBorderRight,
+                        {
+                          width: "8%",
+                          padding: 3,
+                          fontSize: 9.5,
+                          textAlign: "center",
+                        },
+                      ]}
+                    >
+                      No
+                    </Text>
+                    <Text
+                      style={[
+                        styles.cellBorderRight,
+                        { width: "44%", padding: 3, fontSize: 9.5 },
+                      ]}
+                    >
+                      Keterangan
+                    </Text>
+                    <Text
+                      style={[
+                        styles.cellBorderRight,
+                        {
+                          width: "10%",
+                          padding: 3,
+                          fontSize: 9.5,
+                          textAlign: "center",
+                        },
+                      ]}
+                    >
+                      Qty
+                    </Text>
+                    <Text
+                      style={[
+                        styles.cellBorderRight,
+                        {
+                          width: "19%",
+                          padding: 3,
+                          fontSize: 9.5,
+                          textAlign: "center",
+                        },
+                      ]}
+                    >
+                      Satuan
+                    </Text>
+                    <Text
+                      style={{
+                        width: "19%",
+                        padding: 3,
+                        fontSize: 9.5,
+                        textAlign: "center",
+                      }}
+                    >
+                      Total
+                    </Text>
+                  </View>
+                  {sec.items.map((item, iIdx) => {
+                    const rowTotal =
+                      (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+                    return (
+                      <View key={iIdx} style={styles.tableRow}>
+                        <Text
+                          style={[
+                            styles.cellBorderRight,
+                            {
+                              width: "8%",
+                              padding: 3,
+                              fontSize: 9.5,
+                              textAlign: "center",
+                            },
+                          ]}
+                        >
+                          {iIdx + 1}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.cellBorderRight,
+                            { width: "44%", padding: 3, fontSize: 9.5 },
+                          ]}
+                        >
+                          {item.description}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.cellBorderRight,
+                            {
+                              width: "10%",
+                              padding: 3,
+                              fontSize: 9.5,
+                              textAlign: "center",
+                            },
+                          ]}
+                        >
+                          {item.qty}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.cellBorderRight,
+                            {
+                              width: "19%",
+                              padding: 3,
+                              fontSize: 9.5,
+                              textAlign: "right",
+                            },
+                          ]}
+                        >
+                          {formatRupiah(item.unitPrice)}
+                        </Text>
+                        <Text
+                          style={{
+                            width: "19%",
+                            padding: 3,
+                            fontSize: 9.5,
+                            textAlign: "right",
+                          }}
+                        >
+                          {formatRupiah(rowTotal)}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                  <View style={styles.yellowRow}>
+                    <Text
+                      style={[
+                        styles.cellBorderRight,
+                        {
+                          width: "81%",
+                          padding: 3,
+                          fontSize: 9.5,
+                          textAlign: "center",
+                        },
+                      ]}
+                    >
+                      Jumlah
+                    </Text>
+                    <Text
+                      style={{
+                        width: "19%",
+                        padding: 3,
+                        fontSize: 9.5,
+                        textAlign: "right",
+                      }}
+                    >
+                      {formatRupiah(subtotal)}
+                    </Text>
+                  </View>
                 </View>
               );
             })}
-          </View>
-        </Page>
+
+            {/* Ringkasan Pengeluaran */}
+            <View wrap={false} style={styles.table}>
+              <Text style={styles.sectionBanner}>PENGELUARAN</Text>
+              <View style={styles.tableHeaderRow}>
+                <Text
+                  style={[
+                    styles.cellBorderRight,
+                    {
+                      width: "70%",
+                      padding: 3,
+                      fontSize: 9.5,
+                      fontFamily: "Times-Bold",
+                      textAlign: "center",
+                    },
+                  ]}
+                >
+                  Keterangan
+                </Text>
+                <Text
+                  style={{
+                    width: "30%",
+                    padding: 3,
+                    fontSize: 9.5,
+                    fontFamily: "Times-Bold",
+                    textAlign: "center",
+                  }}
+                >
+                  Total
+                </Text>
+              </View>
+              {sectionTotals.map((sec, idx) => (
+                <View key={idx} style={styles.tableRow}>
+                  <Text
+                    style={[
+                      styles.cellBorderRight,
+                      { width: "70%", padding: 3, fontSize: 9.5 },
+                    ]}
+                  >
+                    {sec.title}
+                  </Text>
+                  <Text
+                    style={{
+                      width: "30%",
+                      padding: 3,
+                      fontSize: 9.5,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatRupiah(sec.subtotal)}
+                  </Text>
+                </View>
+              ))}
+              <View style={styles.yellowRow}>
+                <Text
+                  style={[
+                    styles.cellBorderRight,
+                    {
+                      width: "70%",
+                      padding: 3,
+                      fontSize: 9.5,
+                      textAlign: "center",
+                    },
+                  ]}
+                >
+                  Jumlah
+                </Text>
+                <Text
+                  style={{
+                    width: "30%",
+                    padding: 3,
+                    fontSize: 9.5,
+                    textAlign: "right",
+                  }}
+                >
+                  {formatRupiah(totalExpense)}
+                </Text>
+              </View>
+            </View>
+          </Page>
+
+          {(rab.incomeItems ?? []).length > 0 && (
+            <Page size="A4" style={styles.page}>
+              <PdfKopSurat
+                letterhead={doc.letterhead}
+                akprindLogo={akprindLogo}
+                himakomLogo={himakomLogo}
+              />
+              <View wrap={false} style={[styles.table, { marginTop: 8 }]}>
+                <Text style={styles.sectionBanner}>PEMASUKAN</Text>
+                <View style={styles.tableHeaderRow}>
+                  <Text
+                    style={[
+                      styles.cellBorderRight,
+                      {
+                        width: "70%",
+                        padding: 3,
+                        fontSize: 9.5,
+                        fontFamily: "Times-Bold",
+                        textAlign: "center",
+                      },
+                    ]}
+                  >
+                    Keterangan
+                  </Text>
+                  <Text
+                    style={{
+                      width: "30%",
+                      padding: 3,
+                      fontSize: 9.5,
+                      fontFamily: "Times-Bold",
+                      textAlign: "center",
+                    }}
+                  >
+                    Total
+                  </Text>
+                </View>
+                {rab.incomeItems.map((inc, idx) => (
+                  <View key={idx} style={styles.tableRow}>
+                    <Text
+                      style={[
+                        styles.cellBorderRight,
+                        { width: "70%", padding: 3, fontSize: 9.5 },
+                      ]}
+                    >
+                      {inc.description}
+                    </Text>
+                    <Text
+                      style={{
+                        width: "30%",
+                        padding: 3,
+                        fontSize: 9.5,
+                        textAlign: "right",
+                      }}
+                    >
+                      {formatRupiah(inc.total)}
+                    </Text>
+                  </View>
+                ))}
+                <View style={styles.yellowRow}>
+                  <Text
+                    style={[
+                      styles.cellBorderRight,
+                      {
+                        width: "70%",
+                        padding: 3,
+                        fontSize: 9.5,
+                        textAlign: "center",
+                      },
+                    ]}
+                  >
+                    Jumlah
+                  </Text>
+                  <Text
+                    style={{
+                      width: "30%",
+                      padding: 3,
+                      fontSize: 9.5,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatRupiah(totalIncome)}
+                  </Text>
+                </View>
+              </View>
+            </Page>
+          )}
+        </>
       )}
     </Document>
   );

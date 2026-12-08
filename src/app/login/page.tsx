@@ -1,13 +1,12 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import {
-  FileText,
   Lock,
-  Mail,
+  User,
   Loader2,
   Shield,
   ArrowRight,
@@ -15,17 +14,28 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
+import { AppLogo } from "@/components/ui/app-logo";
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [appLogoDataUrl, setAppLogoDataUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/branding")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.appLogoDataUrl) setAppLogoDataUrl(data.appLogoDataUrl);
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,17 +46,17 @@ function LoginFormContent() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await res.json();
       if (!res.ok) {
         setErrorMsg(
-          data.error || "Login gagal. Periksa email dan password Anda."
+          data.error || "Login gagal. Periksa username dan password Anda."
         );
         toast({
           title: "Gagal masuk",
-          description: data.error || "Email atau password tidak sesuai.",
+          description: data.error || "Username atau password tidak sesuai.",
           type: "error",
         });
         return;
@@ -82,9 +92,7 @@ function LoginFormContent() {
         className="mx-auto w-full max-w-md"
       >
         <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#9A7B3E]/40 bg-[#232F3E] text-[#D8BE83] shadow-xs">
-            <FileText className="h-7 w-7" />
-          </div>
+          <AppLogo logoDataUrl={appLogoDataUrl} size="lg" />
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#24201B]">
             E-Surat HIMAKOM
           </h1>
@@ -104,10 +112,10 @@ function LoginFormContent() {
               </div>
               <div>
                 <h2 className="font-display text-base font-bold text-[#24201B]">
-                  Login Pengurus & Admin
+                  Login Pengurus & Panitia
                 </h2>
                 <p className="text-xs text-[#6B6257]">
-                  Akses generator surat resmi & arsip organisasi
+                  Masuk sebagai Sekretaris Umum atau Sekretaris Panitia
                 </p>
               </div>
             </div>
@@ -121,20 +129,21 @@ function LoginFormContent() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label
-                  htmlFor="email"
+                  htmlFor="username"
                   className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#574F46]"
                 >
-                  Email Pengurus
+                  Username
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C8275]" />
+                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C8275]" />
                   <input
-                    id="email"
-                    type="email"
+                    id="username"
+                    type="text"
                     required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
+                    placeholder="Masukkan username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                     className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] py-2.5 pr-4 pl-10 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E] focus:bg-white"
                   />
                 </div>
@@ -197,12 +206,12 @@ function LoginFormContent() {
             </form>
 
             <div className="mt-5 border-t border-[#EAE3D6] pt-4 text-center text-xs text-[#6B6257]">
-              Belum memiliki akun pengurus?{" "}
+              Sekretaris Panitia belum punya akun?{" "}
               <Link
                 href="/register"
                 className="font-semibold text-[#5C1D24] hover:underline"
               >
-                Daftar akun baru
+                Daftar akun panitia
               </Link>
             </div>
           </div>

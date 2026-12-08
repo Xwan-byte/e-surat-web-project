@@ -7,8 +7,9 @@ import { sanitizeText } from "@/lib/sanitize";
 
 const updateUserSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100).optional(),
-  email: z.string().trim().email("Format email tidak valid").max(120).optional(),
-  role: z.enum(["ADMIN", "USER"]).optional(),
+  username: z.string().trim().min(3, "Username minimal 3 karakter").max(60).optional(),
+  role: z.enum(["ADMIN", "PANITIA", "USER"]).optional(),
+  committeeName: z.string().trim().max(100).optional().nullable(),
   isActive: z.boolean().optional(),
   newPassword: z
     .string()
@@ -24,7 +25,7 @@ export async function PATCH(
   const admin = await requireAdminSession();
   if (!admin) {
     return NextResponse.json(
-      { error: "Akses ditolak. Khusus Admin." },
+      { error: "Akses ditolak. Khusus Sekretaris Umum (Admin)." },
       { status: 403 }
     );
   }
@@ -43,12 +44,16 @@ export async function PATCH(
     const parsed = updateUserSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Data pembaruan tidak valid." },
+        {
+          error:
+            parsed.error.issues[0]?.message || "Data pembaruan tidak valid.",
+        },
         { status: 400 }
       );
     }
 
-    const { name, email, role, isActive, newPassword } = parsed.data;
+    const { name, username, role, committeeName, isActive, newPassword } =
+      parsed.data;
 
     if (id === admin.userId) {
       if (role && role !== "ADMIN") {
@@ -67,27 +72,33 @@ export async function PATCH(
 
     const dataToUpdate: {
       name?: string;
-      email?: string;
+      username?: string;
       role?: string;
+      committeeName?: string | null;
       isActive?: boolean;
       passwordHash?: string;
     } = {};
 
     if (name !== undefined) dataToUpdate.name = sanitizeText(name);
-    if (email !== undefined) {
-      const cleanEmail = sanitizeText(email).toLowerCase();
+    if (username !== undefined) {
+      const cleanUsername = sanitizeText(username).toLowerCase();
       const dup = await prisma.user.findFirst({
-        where: { email: cleanEmail, NOT: { id } },
+        where: { username: cleanUsername, NOT: { id } },
       });
       if (dup) {
         return NextResponse.json(
-          { error: "Email tersebut sudah dipakai oleh akun lain." },
+          { error: "Username tersebut sudah dipakai oleh akun lain." },
           { status: 409 }
         );
       }
-      dataToUpdate.email = cleanEmail;
+      dataToUpdate.username = cleanUsername;
     }
     if (role !== undefined) dataToUpdate.role = role;
+    if (committeeName !== undefined) {
+      dataToUpdate.committeeName = committeeName
+        ? sanitizeText(committeeName).toUpperCase()
+        : null;
+    }
     if (isActive !== undefined) dataToUpdate.isActive = isActive;
     if (newPassword !== undefined) {
       dataToUpdate.passwordHash = await bcrypt.hash(newPassword, 12);
@@ -99,8 +110,9 @@ export async function PATCH(
       select: {
         id: true,
         name: true,
-        email: true,
+        username: true,
         role: true,
+        committeeName: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
@@ -127,7 +139,7 @@ export async function DELETE(
   const admin = await requireAdminSession();
   if (!admin) {
     return NextResponse.json(
-      { error: "Akses ditolak. Khusus Admin." },
+      { error: "Akses ditolak. Khusus Sekretaris Umum (Admin)." },
       { status: 403 }
     );
   }

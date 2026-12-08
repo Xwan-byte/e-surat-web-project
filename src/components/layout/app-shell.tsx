@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
-  FileText,
   LayoutDashboard,
   FilePlus2,
   History,
@@ -18,13 +17,16 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { AppLogo } from "@/components/ui/app-logo";
 
 interface AppShellProps {
   user: {
     name: string;
-    email: string;
+    username: string;
     role: string;
+    committeeName?: string | null;
   };
+  appLogoDataUrl?: string | null;
   children: React.ReactNode;
 }
 
@@ -32,10 +34,9 @@ const BASE_NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/buat-surat", label: "Buat Surat", icon: FilePlus2 },
   { href: "/riwayat", label: "Riwayat", icon: History },
-  { href: "/pengaturan", label: "Pejabat & Kop", icon: Settings },
 ];
 
-export function AppShell({ user, children }: AppShellProps) {
+export function AppShell({ user, appLogoDataUrl, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
@@ -44,9 +45,12 @@ export function AppShell({ user, children }: AppShellProps) {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const isAdmin = user.role === "ADMIN";
+  const roleBadgeLabel = isAdmin ? "Sekum" : "Panitia";
+
   const navItems = isAdmin
     ? [
         ...BASE_NAV_ITEMS,
+        { href: "/pengaturan", label: "Pejabat & Logo", icon: Settings },
         { href: "/users", label: "Kelola Akun", icon: Users },
       ]
     : BASE_NAV_ITEMS;
@@ -100,20 +104,20 @@ export function AppShell({ user, children }: AppShellProps) {
               href="/dashboard"
               className="flex shrink-0 items-center gap-2.5"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#9A7B3E]/40 bg-[#232F3E] text-[#F5EFE2]">
-                <FileText className="h-4 w-4 text-[#D8BE83]" />
-              </div>
+              <AppLogo logoDataUrl={appLogoDataUrl} size="sm" />
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
                   <span className="font-display whitespace-nowrap text-base font-bold tracking-tight text-[#24201B]">
                     E-Surat HIMAKOM
                   </span>
                   <span className="hidden rounded border border-[#D9D1C3] bg-[#F5F1E8] px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-[#6B5630] uppercase xl:inline-block">
-                    AKPRIND
+                    {isAdmin ? "SEKUM" : "PANITIA"}
                   </span>
                 </div>
                 <p className="hidden whitespace-nowrap text-[11px] text-[#6B6257] 2xl:block">
-                  Sekretariat Himpunan Mahasiswa RSK
+                  {isAdmin
+                    ? "Dashboard Sekretaris Umum"
+                    : user.committeeName || "Dashboard Sekretaris Panitia"}
                 </p>
               </div>
             </Link>
@@ -156,7 +160,7 @@ export function AppShell({ user, children }: AppShellProps) {
           {/* Right: Compact User Pill & Logout */}
           <div className="flex shrink-0 items-center gap-2">
             <div
-              title={`${user.name} (${user.email})`}
+              title={`${user.name} (@${user.username})`}
               className="hidden items-center gap-2 rounded-lg border border-[#DDD5C7] bg-[#F8F5EE] px-2.5 py-1.5 sm:flex"
             >
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#7A6030]" />
@@ -170,7 +174,7 @@ export function AppShell({ user, children }: AppShellProps) {
                     : "bg-[#EAE3D6] text-[#574F46]"
                 }`}
               >
-                {isAdmin ? "Admin" : "User"}
+                {roleBadgeLabel}
               </span>
             </div>
 
@@ -203,7 +207,7 @@ export function AppShell({ user, children }: AppShellProps) {
                     {user.name}
                   </p>
                   <p className="truncate text-[11px] text-[#6B6257]">
-                    {user.email}
+                    @{user.username}
                   </p>
                 </div>
               </div>
@@ -214,7 +218,7 @@ export function AppShell({ user, children }: AppShellProps) {
                     : "bg-[#EAE3D6] text-[#574F46]"
                 }`}
               >
-                {isAdmin ? "Admin" : "User"}
+                {roleBadgeLabel}
               </span>
             </div>
             <div className="flex flex-col gap-1">

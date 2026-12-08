@@ -44,3 +44,9 @@ next-env.d.ts
 # referensi
 /referensi
 
+# local secrets
+pw db supabase.txt
+*password*.txt
+*.secret*
+
+

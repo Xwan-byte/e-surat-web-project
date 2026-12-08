@@ -19,6 +19,7 @@ import {
   type BuiltLetterDocument,
   type TextRunSegment,
 } from "./content";
+import { formatRupiah } from "./format";
 import type {
   LetterFormValues,
   LetterheadData,
@@ -46,6 +47,15 @@ const SOLID_BORDER = {
   style: BorderStyle.SINGLE,
   size: 6,
   color: "000000",
+};
+
+const ALL_SOLID_BORDERS = {
+  top: SOLID_BORDER,
+  bottom: SOLID_BORDER,
+  left: SOLID_BORDER,
+  right: SOLID_BORDER,
+  insideHorizontal: SOLID_BORDER,
+  insideVertical: SOLID_BORDER,
 };
 
 let cachedLogoBuffers: {
@@ -84,6 +94,51 @@ function buildKopSuratBlocks(
   const titleHalfPt = Math.round(KOP_SURAT_STYLE.titleFontSizePt * 2);
   const emailHalfPt = Math.round(KOP_SURAT_STYLE.emailFontSizePt * 2);
 
+  const centerParagraphs: Paragraph[] = [
+    letterhead.university,
+    letterhead.faculty,
+    letterhead.department,
+    letterhead.organization,
+    ...(letterhead.committeeLine ? [letterhead.committeeLine] : []),
+  ].map(
+    (line) =>
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 10, line: 240 },
+        children: [
+          new TextRun({
+            text: line.toUpperCase(),
+            bold: true,
+            font: FONT_NAME,
+            size: titleHalfPt,
+          }),
+        ],
+      })
+  );
+
+  centerParagraphs.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 10, after: 0, line: 220 },
+      children: [
+        new TextRun({
+          text: "E-mail : ",
+          italics: true,
+          font: FONT_NAME,
+          size: emailHalfPt,
+        }),
+        new TextRun({
+          text: letterhead.email,
+          italics: true,
+          color: "0563C1",
+          underline: {},
+          font: FONT_NAME,
+          size: emailHalfPt,
+        }),
+      ],
+    })
+  );
+
   const kopTable = new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: NO_BORDERS,
@@ -99,12 +154,12 @@ function buildKopSuratBlocks(
                 alignment: AlignmentType.CENTER,
                 children: akprindBytes
                   ? [
-                    new ImageRun({
-                      data: akprindBytes,
-                      transformation: { width: logoWidth, height: logoHeight },
-                      type: "png",
-                    }),
-                  ]
+                      new ImageRun({
+                        data: akprindBytes,
+                        transformation: { width: logoWidth, height: logoHeight },
+                        type: "png",
+                      }),
+                    ]
                   : [],
               }),
             ],
@@ -113,76 +168,7 @@ function buildKopSuratBlocks(
             width: { size: 68, type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.CENTER,
             borders: CELL_NO_BORDERS,
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { before: 0, after: 10, line: 240 },
-                children: [
-                  new TextRun({
-                    text: letterhead.university,
-                    bold: true,
-                    font: FONT_NAME,
-                    size: titleHalfPt,
-                  }),
-                ],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { before: 0, after: 10, line: 240 },
-                children: [
-                  new TextRun({
-                    text: letterhead.faculty,
-                    bold: true,
-                    font: FONT_NAME,
-                    size: titleHalfPt,
-                  }),
-                ],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { before: 0, after: 10, line: 240 },
-                children: [
-                  new TextRun({
-                    text: letterhead.department,
-                    bold: true,
-                    font: FONT_NAME,
-                    size: titleHalfPt,
-                  }),
-                ],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { before: 0, after: 20, line: 240 },
-                children: [
-                  new TextRun({
-                    text: letterhead.organization,
-                    bold: true,
-                    font: FONT_NAME,
-                    size: titleHalfPt,
-                  }),
-                ],
-              }),
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                spacing: { before: 0, after: 0, line: 220 },
-                children: [
-                  new TextRun({
-                    text: "E-mail : ",
-                    italics: true,
-                    font: FONT_NAME,
-                    size: emailHalfPt,
-                  }),
-                  new TextRun({
-                    text: letterhead.email,
-                    italics: true,
-                    color: "0563C1",
-                    underline: {},
-                    font: FONT_NAME,
-                    size: emailHalfPt,
-                  }),
-                ],
-              }),
-            ],
+            children: centerParagraphs,
           }),
           new TableCell({
             width: { size: 16, type: WidthType.PERCENTAGE },
@@ -193,12 +179,12 @@ function buildKopSuratBlocks(
                 alignment: AlignmentType.CENTER,
                 children: himakomBytes
                   ? [
-                    new ImageRun({
-                      data: himakomBytes,
-                      transformation: { width: logoWidth, height: logoHeight },
-                      type: "png",
-                    }),
-                  ]
+                      new ImageRun({
+                        data: himakomBytes,
+                        transformation: { width: logoWidth, height: logoHeight },
+                        type: "png",
+                      }),
+                    ]
                   : [],
               }),
             ],
@@ -209,7 +195,7 @@ function buildKopSuratBlocks(
   });
 
   const doubleRuleParagraph = new Paragraph({
-    spacing: { before: 60, after: 200 },
+    spacing: { before: 60, after: 180 },
     border: {
       bottom: {
         style: BorderStyle.THICK_THIN_SMALL_GAP,
@@ -255,7 +241,7 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
   blocks.push(
     new Paragraph({
       alignment: AlignmentType.RIGHT,
-      spacing: { before: 120, after: 40 },
+      spacing: { before: 100, after: 40 },
       children: [
         new TextRun({
           text: doc.cityDateText,
@@ -266,39 +252,50 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
     })
   );
 
-  blocks.push(
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 20 },
-      children: [
-        new TextRun({
-          text: doc.signatureOrgLines[0],
-          font: FONT_NAME,
-          size: 22,
-        }),
-      ],
-    }),
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 200 },
-      children: [
-        new TextRun({
-          text: doc.signatureOrgLines[1],
-          font: FONT_NAME,
-          size: 22,
-        }),
-      ],
-    })
-  );
+  doc.signatureOrgLines.forEach((line, idx) => {
+    blocks.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: {
+          before: 0,
+          after: idx === doc.signatureOrgLines.length - 1 ? 180 : 20,
+        },
+        children: [
+          new TextRun({
+            text: line,
+            font: FONT_NAME,
+            size: 22,
+          }),
+        ],
+      })
+    );
+  });
 
   for (const row of doc.signatureRows) {
+    if (row.groupPrefix) {
+      blocks.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 100, after: 60, line: 240 },
+          children: [
+            new TextRun({
+              text: row.groupPrefix,
+              italics: true,
+              font: FONT_NAME,
+              size: 21,
+            }),
+          ],
+        })
+      );
+    }
+
     if (row.centered) {
       const col = row.columns[0];
       if (col.prefix) {
         blocks.push(
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 120, after: 40, line: 240 },
+            spacing: { before: 100, after: 40, line: 240 },
             children: [
               new TextRun({
                 text: col.prefix,
@@ -313,12 +310,12 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
       blocks.push(
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: col.prefix ? 0 : 140, after: 0, line: 260 },
+          spacing: { before: col.prefix ? 0 : 120, after: 0, line: 260 },
           children: buildSignatureTitleRuns(col.signatory.title),
         }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 640, after: 0, line: 260 },
+          spacing: { before: 560, after: 0, line: 260 },
           children: [
             new TextRun({
               text: col.signatory.name,
@@ -331,7 +328,7 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
         }),
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 0, after: 80, line: 240 },
+          spacing: { before: 0, after: 60, line: 240 },
           children: [
             new TextRun({
               text: `${col.signatory.idLabel}. ${col.signatory.idNumber}`,
@@ -362,7 +359,7 @@ function buildSignatureBlocks(doc: BuiltLetterDocument): Array<Paragraph | Table
                       }),
                       new Paragraph({
                         alignment: AlignmentType.CENTER,
-                        spacing: { before: 640, after: 0, line: 260 },
+                        spacing: { before: 560, after: 0, line: 260 },
                         children: [
                           new TextRun({
                             text: col.signatory.name,
@@ -466,7 +463,7 @@ export async function generateLetterDocxBlob(
 
   const recipientParagraphs = [
     new Paragraph({
-      spacing: { before: 180, after: 20, line: 260 },
+      spacing: { before: 160, after: 20, line: 260 },
       children: [
         new TextRun({
           text: doc.recipientPrefix,
@@ -480,7 +477,7 @@ export async function generateLetterDocxBlob(
         new Paragraph({
           spacing: {
             before: 0,
-            after: idx === doc.recipientLines.length - 1 ? 200 : 20,
+            after: idx === doc.recipientLines.length - 1 ? 180 : 20,
             line: 260,
           },
           children: [
@@ -495,70 +492,73 @@ export async function generateLetterDocxBlob(
     ),
   ];
 
-  const scheduleTable = new Table({
-    width: { size: 88, type: WidthType.PERCENTAGE },
-    indent: { size: 780, type: WidthType.DXA },
-    borders: NO_BORDERS,
-    rows: doc.scheduleRows.map(
-      (row) =>
-        new TableRow({
-          children: [
-            new TableCell({
-              width: { size: 24, type: WidthType.PERCENTAGE },
-              borders: CELL_NO_BORDERS,
-              children: [
-                new Paragraph({
-                  spacing: { before: 20, after: 20 },
-                  children: [
-                    new TextRun({
-                      text: row.label,
-                      font: FONT_NAME,
-                      size: 22,
-                    }),
-                  ],
-                }),
-              ],
-            }),
-            new TableCell({
-              width: { size: 4, type: WidthType.PERCENTAGE },
-              borders: CELL_NO_BORDERS,
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  spacing: { before: 20, after: 20 },
-                  children: [
-                    new TextRun({ text: ":", font: FONT_NAME, size: 22 }),
-                  ],
-                }),
-              ],
-            }),
-            new TableCell({
-              width: { size: 72, type: WidthType.PERCENTAGE },
-              borders: CELL_NO_BORDERS,
-              children: [
-                new Paragraph({
-                  spacing: { before: 20, after: 20 },
-                  children: [
-                    new TextRun({
-                      text: row.value,
-                      font: FONT_NAME,
-                      size: 22,
-                    }),
-                  ],
-                }),
-              ],
-            }),
-          ],
+  const scheduleTable =
+    doc.scheduleRows.length > 0
+      ? new Table({
+          width: { size: 88, type: WidthType.PERCENTAGE },
+          indent: { size: 780, type: WidthType.DXA },
+          borders: NO_BORDERS,
+          rows: doc.scheduleRows.map(
+            (row) =>
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 24, type: WidthType.PERCENTAGE },
+                    borders: CELL_NO_BORDERS,
+                    children: [
+                      new Paragraph({
+                        spacing: { before: 20, after: 20 },
+                        children: [
+                          new TextRun({
+                            text: row.label,
+                            font: FONT_NAME,
+                            size: 22,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    width: { size: 4, type: WidthType.PERCENTAGE },
+                    borders: CELL_NO_BORDERS,
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { before: 20, after: 20 },
+                        children: [
+                          new TextRun({ text: ":", font: FONT_NAME, size: 22 }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    width: { size: 72, type: WidthType.PERCENTAGE },
+                    borders: CELL_NO_BORDERS,
+                    children: [
+                      new Paragraph({
+                        spacing: { before: 20, after: 20 },
+                        children: [
+                          new TextRun({
+                            text: row.value,
+                            font: FONT_NAME,
+                            size: 22,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                ],
+              })
+          ),
         })
-    ),
-  });
+      : null;
 
   const children: Array<Paragraph | Table> = [
     ...buildKopSuratBlocks(doc.letterhead, logos.akprind, logos.himakom),
     metaTable,
     ...recipientParagraphs,
     new Paragraph({
-      spacing: { before: 60, after: 100 },
+      spacing: { before: 40, after: 80 },
       children: [
         new TextRun({
           text: doc.openingSalutation,
@@ -567,27 +567,29 @@ export async function generateLetterDocxBlob(
         }),
       ],
     }),
+    ...doc.bodyParagraphs.map(
+      (para) =>
+        new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          indent: { firstLine: 620 },
+          spacing: { before: 0, after: 120, line: 290 },
+          children: segmentsToRuns(para),
+        })
+    ),
+    ...(scheduleTable ? [scheduleTable] : []),
     new Paragraph({
       alignment: AlignmentType.JUSTIFIED,
       indent: { firstLine: 620 },
-      spacing: { before: 0, after: 140, line: 300 },
-      children: segmentsToRuns(doc.bodyParagraph),
-    }),
-    scheduleTable,
-    new Paragraph({
-      alignment: AlignmentType.JUSTIFIED,
-      indent: { firstLine: 620 },
-      spacing: { before: 140, after: 200, line: 300 },
+      spacing: { before: scheduleTable ? 120 : 0, after: 180, line: 290 },
       children: segmentsToRuns(doc.closingParagraph),
     }),
     ...buildSignatureBlocks(doc),
   ];
 
-  if (doc.hasAttachmentPage) {
+  // Lampiran Barang
+  if (doc.attachmentMode === "barang") {
     children.push(
-      new Paragraph({
-        children: [new PageBreak()],
-      }),
+      new Paragraph({ children: [new PageBreak()] }),
       ...buildKopSuratBlocks(doc.letterhead, logos.akprind, logos.himakom),
       new Paragraph({
         spacing: { before: 60, after: 140 },
@@ -614,14 +616,7 @@ export async function generateLetterDocxBlob(
       }),
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: {
-          top: SOLID_BORDER,
-          bottom: SOLID_BORDER,
-          left: SOLID_BORDER,
-          right: SOLID_BORDER,
-          insideHorizontal: SOLID_BORDER,
-          insideVertical: SOLID_BORDER,
-        },
+        borders: ALL_SOLID_BORDERS,
         rows: [
           new TableRow({
             tableHeader: true,
@@ -739,6 +734,720 @@ export async function generateLetterDocxBlob(
     );
   }
 
+  // Lampiran Kustom (Peminjaman Ruangan / Undangan)
+  if (doc.attachmentMode === "custom" && doc.customAttachment) {
+    const custom = doc.customAttachment;
+    children.push(
+      new Paragraph({ children: [new PageBreak()] }),
+      ...buildKopSuratBlocks(doc.letterhead, logos.akprind, logos.himakom),
+      new Paragraph({
+        spacing: { before: 60, after: 140 },
+        children: [
+          new TextRun({
+            text: "Lampiran",
+            italics: true,
+            font: FONT_NAME,
+            size: 22,
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 40, after: 180 },
+        children: [
+          new TextRun({
+            text: (custom.title || "LAMPIRAN").toUpperCase(),
+            bold: true,
+            font: FONT_NAME,
+            size: 23,
+          }),
+        ],
+      })
+    );
+
+    if (custom.description?.trim()) {
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          spacing: { before: 0, after: 180, line: 280 },
+          children: [
+            new TextRun({
+              text: custom.description,
+              font: FONT_NAME,
+              size: 22,
+            }),
+          ],
+        })
+      );
+    }
+
+    if (custom.rows.length > 0) {
+      children.push(
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: ALL_SOLID_BORDERS,
+          rows: [
+            new TableRow({
+              tableHeader: true,
+              children: [
+                new TableCell({
+                  width: { size: 10, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      spacing: { before: 70, after: 70 },
+                      children: [
+                        new TextRun({
+                          text: "No",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 22,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 40, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      spacing: { before: 70, after: 70 },
+                      children: [
+                        new TextRun({
+                          text: custom.col1Label || "Uraian",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 22,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      spacing: { before: 70, after: 70 },
+                      children: [
+                        new TextRun({
+                          text: custom.col2Label || "Keterangan",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 22,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            ...custom.rows.map(
+              (r, idx) =>
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 10, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { before: 60, after: 60 },
+                          children: [
+                            new TextRun({
+                              text: String(idx + 1),
+                              font: FONT_NAME,
+                              size: 22,
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                    new TableCell({
+                      width: { size: 40, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({
+                          spacing: { before: 60, after: 60 },
+                          children: [
+                            new TextRun({
+                              text: r.col1 || "-",
+                              font: FONT_NAME,
+                              size: 22,
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                    new TableCell({
+                      width: { size: 50, type: WidthType.PERCENTAGE },
+                      children: [
+                        new Paragraph({
+                          spacing: { before: 60, after: 60 },
+                          children: [
+                            new TextRun({
+                              text: r.col2 || "-",
+                              font: FONT_NAME,
+                              size: 22,
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                  ],
+                })
+            ),
+          ],
+        })
+      );
+    }
+  }
+
+  // Lampiran RAB (Permohonan Pencairan Dana)
+  if (doc.attachmentMode === "rab" && doc.budgetPlan) {
+    const rab = doc.budgetPlan;
+    const sectionTotals = rab.expenseSections.map((sec) => ({
+      title: sec.title,
+      subtotal: sec.items.reduce(
+        (sum, it) => sum + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+        0
+      ),
+    }));
+    const totalExpense = sectionTotals.reduce((s, x) => s + x.subtotal, 0);
+    const totalIncome = (rab.incomeItems ?? []).reduce(
+      (s, x) => s + (Number(x.total) || 0),
+      0
+    );
+
+    children.push(
+      new Paragraph({ children: [new PageBreak()] }),
+      ...buildKopSuratBlocks(doc.letterhead, logos.akprind, logos.himakom),
+      new Paragraph({
+        spacing: { before: 40, after: 100 },
+        children: [
+          new TextRun({
+            text: "Lampiran",
+            italics: true,
+            font: FONT_NAME,
+            size: 22,
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 20, after: 20 },
+        children: [
+          new TextRun({
+            text: "RENCANA ANGGARAN DANA",
+            bold: true,
+            font: FONT_NAME,
+            size: 22,
+          }),
+        ],
+      }),
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 160 },
+        children: [
+          new TextRun({
+            text: rab.subtitle.toUpperCase(),
+            bold: true,
+            font: FONT_NAME,
+            size: 22,
+          }),
+        ],
+      })
+    );
+
+    rab.expenseSections.forEach((sec, sIdx) => {
+      const subtotal = sectionTotals[sIdx]?.subtotal ?? 0;
+      children.push(
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: ALL_SOLID_BORDERS,
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  columnSpan: 5,
+                  children: [
+                    new Paragraph({
+                      spacing: { before: 40, after: 40 },
+                      children: [
+                        new TextRun({
+                          text: sec.title,
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 8, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({ text: "No", font: FONT_NAME, size: 20 }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 44, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      children: [
+                        new TextRun({
+                          text: "Keterangan",
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 10, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({ text: "Qty", font: FONT_NAME, size: 20 }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 19, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "Satuan",
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 19, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "Total",
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            ...sec.items.map((it, iIdx) => {
+              const rowTotal =
+                (Number(it.qty) || 0) * (Number(it.unitPrice) || 0);
+              return new TableRow({
+                children: [
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        children: [
+                          new TextRun({
+                            text: String(iIdx + 1),
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        children: [
+                          new TextRun({
+                            text: it.description,
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        children: [
+                          new TextRun({
+                            text: String(it.qty),
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.RIGHT,
+                        children: [
+                          new TextRun({
+                            text: formatRupiah(it.unitPrice),
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.RIGHT,
+                        children: [
+                          new TextRun({
+                            text: formatRupiah(rowTotal),
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                ],
+              });
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  columnSpan: 4,
+                  shading: { fill: "FFFF00" },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "Jumlah",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  shading: { fill: "FFFF00" },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.RIGHT,
+                      children: [
+                        new TextRun({
+                          text: formatRupiah(subtotal),
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+        new Paragraph({ spacing: { before: 80, after: 80 }, children: [] })
+      );
+    });
+
+    children.push(
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: ALL_SOLID_BORDERS,
+        rows: [
+          new TableRow({
+            children: [
+              new TableCell({
+                columnSpan: 2,
+                children: [
+                  new Paragraph({
+                    children: [
+                      new TextRun({
+                        text: "PENGELUARAN",
+                        bold: true,
+                        font: FONT_NAME,
+                        size: 20,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          new TableRow({
+            children: [
+              new TableCell({
+                width: { size: 70, type: WidthType.PERCENTAGE },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text: "Keterangan",
+                        bold: true,
+                        font: FONT_NAME,
+                        size: 20,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+              new TableCell({
+                width: { size: 30, type: WidthType.PERCENTAGE },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text: "Total",
+                        bold: true,
+                        font: FONT_NAME,
+                        size: 20,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          ...sectionTotals.map(
+            (s) =>
+              new TableRow({
+                children: [
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        children: [
+                          new TextRun({
+                            text: s.title,
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                  new TableCell({
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.RIGHT,
+                        children: [
+                          new TextRun({
+                            text: formatRupiah(s.subtotal),
+                            font: FONT_NAME,
+                            size: 20,
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                ],
+              })
+          ),
+          new TableRow({
+            children: [
+              new TableCell({
+                shading: { fill: "FFFF00" },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new TextRun({
+                        text: "Jumlah",
+                        bold: true,
+                        font: FONT_NAME,
+                        size: 20,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+              new TableCell({
+                shading: { fill: "FFFF00" },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.RIGHT,
+                    children: [
+                      new TextRun({
+                        text: formatRupiah(totalExpense),
+                        bold: true,
+                        font: FONT_NAME,
+                        size: 20,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      })
+    );
+
+    if ((rab.incomeItems ?? []).length > 0) {
+      children.push(
+        new Paragraph({ children: [new PageBreak()] }),
+        ...buildKopSuratBlocks(doc.letterhead, logos.akprind, logos.himakom),
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: ALL_SOLID_BORDERS,
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({
+                  columnSpan: 2,
+                  children: [
+                    new Paragraph({
+                      children: [
+                        new TextRun({
+                          text: "PEMASUKAN",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({
+                  width: { size: 70, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "Keterangan",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  width: { size: 30, type: WidthType.PERCENTAGE },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "Total",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            ...rab.incomeItems.map(
+              (inc) =>
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      children: [
+                        new Paragraph({
+                          children: [
+                            new TextRun({
+                              text: inc.description,
+                              font: FONT_NAME,
+                              size: 20,
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                    new TableCell({
+                      children: [
+                        new Paragraph({
+                          alignment: AlignmentType.RIGHT,
+                          children: [
+                            new TextRun({
+                              text: formatRupiah(inc.total),
+                              font: FONT_NAME,
+                              size: 20,
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                  ],
+                })
+            ),
+            new TableRow({
+              children: [
+                new TableCell({
+                  shading: { fill: "FFFF00" },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.CENTER,
+                      children: [
+                        new TextRun({
+                          text: "Jumlah",
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                new TableCell({
+                  shading: { fill: "FFFF00" },
+                  children: [
+                    new Paragraph({
+                      alignment: AlignmentType.RIGHT,
+                      children: [
+                        new TextRun({
+                          text: formatRupiah(totalIncome),
+                          bold: true,
+                          font: FONT_NAME,
+                          size: 20,
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+    }
+  }
+
   const wordDocument = new Document({
     sections: [
       {
@@ -749,8 +1458,8 @@ export async function generateLetterDocxBlob(
               height: 16838,
             },
             margin: {
-              top: 720,
-              bottom: 860,
+              top: 680,
+              bottom: 720,
               left: 1134,
               right: 1134,
             },

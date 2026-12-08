@@ -14,6 +14,7 @@ const PUBLIC_API_PREFIXES = [
   "/api/auth/login",
   "/api/auth/register",
   "/api/auth/logout",
+  "/api/branding",
   "/api/health",
 ];
 

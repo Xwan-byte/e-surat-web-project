@@ -106,6 +106,22 @@ export function formatIndonesianScheduleDate(dateStr: string): string {
 }
 
 /**
+ * Format tanggal kegiatan tunggal atau rentang (misal "Jumat, 06 November 2026 - Minggu, 08 November 2026").
+ */
+export function formatIndonesianDateRange(
+  startDateStr: string,
+  endDateStr?: string
+): string {
+  const startFormatted = formatIndonesianScheduleDate(startDateStr);
+  if (!endDateStr || endDateStr.trim() === "" || endDateStr === startDateStr) {
+    return startFormatted;
+  }
+  const endFormatted = formatIndonesianScheduleDate(endDateStr);
+  if (endFormatted === "-") return startFormatted;
+  return `${startFormatted} - ${endFormatted}`;
+}
+
+/**
  * Format: "Yogyakarta, 30 Oktober 2026"
  */
 export function formatIndonesianCityDate(city: string, dateStr: string): string {
@@ -128,4 +144,15 @@ export function toInputDateString(date: Date | string): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+/**
+ * Format angka ke Rupiah formal RAB: "Rp 10,000.00" atau "Rp 100.000,00"
+ */
+export function formatRupiah(amount: number): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return `Rp ${safe.toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }

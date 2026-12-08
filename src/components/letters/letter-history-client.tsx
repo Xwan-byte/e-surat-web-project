@@ -13,6 +13,7 @@ import {
   FileText,
   Trash2,
   FilePlus2,
+  FileSpreadsheet,
   Loader2,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import {
   downloadLetterDocx,
   downloadLetterPdf,
 } from "@/lib/letters/download";
+import { downloadLettersExcel } from "@/lib/letters/excel-export";
 import type {
   LetterCategoryId,
   LetterheadData,
@@ -57,6 +59,7 @@ export function LetterHistoryClient({
   const [deleteTarget, setDeleteTarget] = useState<LetterRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
+  const [exportingExcel, setExportingExcel] = useState(false);
 
   const filteredLetters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -77,6 +80,41 @@ export function LetterHistoryClient({
     return item.signatoriesSnapshot || signatories;
   }
 
+  function resolveLetterhead(item: LetterRecord): LetterheadData {
+    return item.letterheadSnapshot || letterhead;
+  }
+
+  async function handleExportExcel() {
+    if (filteredLetters.length === 0) {
+      toast({
+        title: "Tidak ada data",
+        description: "Tidak ada baris surat yang dapat diekspor.",
+        type: "info",
+      });
+      return;
+    }
+    setExportingExcel(true);
+    try {
+      await downloadLettersExcel(
+        filteredLetters,
+        isAdmin ? "Riwayat_Surat_HIMAKOM" : "Riwayat_Surat_Panitia"
+      );
+      toast({
+        title: "Export Excel berhasil",
+        description: `${filteredLetters.length} surat diekspor dengan kolom No, No Surat, Perihal, Agenda, Tanggal Buat.`,
+        type: "success",
+      });
+    } catch {
+      toast({
+        title: "Gagal export Excel",
+        description: "Terjadi kesalahan saat menghasilkan file .xlsx.",
+        type: "error",
+      });
+    } finally {
+      setExportingExcel(false);
+    }
+  }
+
   async function handleRedownload(
     item: LetterRecord,
     format: "pdf" | "docx"
@@ -85,10 +123,11 @@ export function LetterHistoryClient({
     setDownloadingKey(key);
     try {
       const sigs = resolveSignatories(item);
+      const lh = resolveLetterhead(item);
       if (format === "pdf") {
-        await downloadLetterPdf(item, sigs, letterhead);
+        await downloadLetterPdf(item, sigs, lh);
       } else {
-        await downloadLetterDocx(item, sigs, letterhead);
+        await downloadLetterDocx(item, sigs, lh);
       }
       toast({
         title: `Unduh ${format.toUpperCase()} berhasil`,
@@ -113,8 +152,8 @@ export function LetterHistoryClient({
       const res = await fetch(`/api/letters/${deleteTarget.id}`, {
         method: "DELETE",
       });
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
         toast({
           title: "Gagal menghapus surat",
           description: data.error || "Terjadi kesalahan saat menghapus.",
@@ -152,18 +191,37 @@ export function LetterHistoryClient({
             Riwayat & Arsip Surat
           </h1>
           <p className="mt-1 text-sm text-[#6B6257]">
-            Cari, tinjau, ubah, atau unduh ulang dokumen surat resmi HIMAKOM
-            dalam format PDF maupun DOCX.
+            {isAdmin
+              ? "Kelola arsip surat resmi HIMAKOM, cetak rekap Excel, atau unduh ulang dokumen PDF & DOCX."
+              : "Kelola, ubah, hapus, cetak rekap Excel, atau unduh ulang dokumen surat kepanitiaan Anda sendiri."}
           </p>
         </div>
 
-        <Link
-          href="/buat-surat"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#232F3E] px-4 py-2.5 text-sm font-semibold text-[#FCFBF8] transition-colors hover:bg-[#19222E]"
-        >
-          <FilePlus2 className="h-4 w-4" />
-          Buat Surat Baru
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <motion.button
+            type="button"
+            disabled={exportingExcel}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleExportExcel}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#B9D1C0] bg-[#EDF4EE] px-4 py-2.5 text-sm font-semibold text-[#264A32] transition-colors hover:bg-[#DFECE1] disabled:opacity-50"
+          >
+            {exportingExcel ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FileSpreadsheet className="h-4 w-4" />
+            )}
+            Export Excel (.xlsx)
+          </motion.button>
+
+          <Link
+            href="/buat-surat"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#232F3E] px-4 py-2.5 text-sm font-semibold text-[#FCFBF8] transition-colors hover:bg-[#19222E]"
+          >
+            <FilePlus2 className="h-4 w-4" />
+            Buat Surat Baru
+          </Link>
+        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -174,7 +232,7 @@ export function LetterHistoryClient({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari berdasarkan nomor surat atau nama kegiatan..."
+            placeholder="Cari nomor surat, perihal, atau agenda kegiatan..."
             className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] py-2 pr-4 pl-10 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E] focus:bg-white"
           />
         </div>
@@ -184,7 +242,7 @@ export function LetterHistoryClient({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] px-3 py-2 text-sm text-[#24201B] outline-none focus:border-[#232F3E] sm:w-56"
+            className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] px-3 py-2 text-sm text-[#24201B] outline-none focus:border-[#232F3E] sm:w-52"
           >
             <option value="all">Semua Kategori Surat</option>
             {LETTER_CATEGORY_LIST.map((cat) => (
@@ -216,15 +274,16 @@ export function LetterHistoryClient({
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#DDD5C7] bg-[#F5F1E8] text-xs font-semibold uppercase tracking-wider text-[#574F46]">
-                  <th className="px-5 py-3.5">Nomor Surat</th>
-                  <th className="px-5 py-3.5">Kategori</th>
-                  <th className="px-5 py-3.5">Kegiatan & Tujuan</th>
-                  <th className="px-5 py-3.5">Tanggal Pelaksanaan</th>
-                  <th className="px-5 py-3.5 text-right">Aksi & Unduh</th>
+                  <th className="w-12 px-4 py-3.5 text-center">No</th>
+                  <th className="px-4 py-3.5">No Surat</th>
+                  <th className="px-4 py-3.5">Perihal</th>
+                  <th className="px-4 py-3.5">Agenda</th>
+                  <th className="px-4 py-3.5">Tanggal Buat</th>
+                  <th className="px-4 py-3.5 text-right">Aksi & Unduh</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE3D6]">
-                {filteredLetters.map((item) => {
+                {filteredLetters.map((item, idx) => {
                   const cat =
                     LETTER_CATEGORY_REGISTRY[
                       item.category as LetterCategoryId
@@ -237,26 +296,29 @@ export function LetterHistoryClient({
                       key={item.id}
                       className="transition-colors hover:bg-[#FAF7F0]"
                     >
-                      <td className="px-5 py-4 align-top">
+                      <td className="px-4 py-4 text-center align-top text-xs font-semibold text-[#6B6257]">
+                        {idx + 1}
+                      </td>
+
+                      <td className="px-4 py-4 align-top">
                         <span className="font-mono text-xs font-semibold text-[#24201B]">
                           {item.letterNumber}
                         </span>
-                        <p className="mt-0.5 text-[11px] text-[#6B6257]">
-                          Tgl Surat:{" "}
-                          {formatIndonesianScheduleDate(item.letterDate)}
-                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-block rounded border px-2 py-0.5 text-[10px] font-semibold ${cat.badgeClass}`}
+                          >
+                            {cat.shortLabel}
+                          </span>
+                        </div>
                       </td>
 
-                      <td className="px-5 py-4 align-top">
-                        <span
-                          className={`inline-block rounded border px-2 py-0.5 text-[11px] font-semibold ${cat.badgeClass}`}
-                        >
-                          {cat.shortLabel}
-                        </span>
+                      <td className="px-4 py-4 align-top text-xs font-medium text-[#24201B]">
+                        {item.subject}
                       </td>
 
-                      <td className="max-w-xs px-5 py-4 align-top">
-                        <p className="font-semibold text-[#24201B]">
+                      <td className="max-w-xs px-4 py-4 align-top">
+                        <p className="text-sm font-semibold text-[#24201B]">
                           {item.activityName}
                         </p>
                         <p className="mt-0.5 line-clamp-1 text-xs text-[#6B6257]">
@@ -264,16 +326,18 @@ export function LetterHistoryClient({
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 align-top text-xs text-[#4A433B]">
+                      <td className="px-4 py-4 align-top text-xs text-[#4A433B]">
                         <p className="font-medium">
-                          {formatIndonesianScheduleDate(item.activityDate)}
+                          {formatIndonesianScheduleDate(
+                            item.createdAt.slice(0, 10)
+                          )}
                         </p>
-                        <p className="mt-0.5 text-[#6B6257]">
-                          {item.activityTime}
+                        <p className="mt-0.5 text-[11px] text-[#6B6257]">
+                          Tgl Surat: {formatIndonesianScheduleDate(item.letterDate)}
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 text-right align-top">
+                      <td className="px-4 py-4 text-right align-top">
                         <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                           <motion.button
                             type="button"
@@ -325,17 +389,15 @@ export function LetterHistoryClient({
                             DOCX
                           </button>
 
-                          {isAdmin && (
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(item)}
-                              className="inline-flex items-center rounded-lg p-1.5 text-[#8C8275] transition-colors hover:bg-[#FAF0F1] hover:text-[#7D212B]"
-                              title="Hapus Surat"
-                              aria-label="Hapus Surat"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            className="inline-flex items-center rounded-lg p-1.5 text-[#8C8275] transition-colors hover:bg-[#FAF0F1] hover:text-[#7D212B]"
+                            title="Hapus Surat"
+                            aria-label="Hapus Surat"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -399,7 +461,7 @@ export function LetterHistoryClient({
               <LetterPaperPreview
                 form={detailLetter}
                 signatories={resolveSignatories(detailLetter)}
-                letterhead={letterhead}
+                letterhead={resolveLetterhead(detailLetter)}
               />
             </div>
           </div>
@@ -410,7 +472,7 @@ export function LetterHistoryClient({
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Hapus Surat dari Arsip?"
-        description={`Surat nomor "${deleteTarget?.letterNumber}" untuk kegiatan "${deleteTarget?.activityName}" akan dihapus permanen.`}
+        description={`Surat nomor "${deleteTarget?.letterNumber}" untuk agenda "${deleteTarget?.activityName}" akan dihapus permanen.`}
         confirmLabel="Ya, Hapus Surat"
         cancelLabel="Batal"
         variant="danger"

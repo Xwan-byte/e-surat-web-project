@@ -3,6 +3,7 @@ import { getServerSession, type SessionUser } from "@/lib/auth";
 
 export interface ActiveSessionUser extends SessionUser {
   isActive: boolean;
+  committeeName: string | null;
 }
 
 function isTransientDbError(error: unknown): boolean {
@@ -17,8 +18,7 @@ function isTransientDbError(error: unknown): boolean {
 }
 
 /**
- * Memverifikasi cookie JWT sekaligus memeriksa status aktif & role terbaru di database.
- * Dilengkapi retry ringan untuk koneksi pooler yang sempat idle/putus sesaat.
+ * Memverifikasi cookie JWT sekaligus memeriksa status aktif, role, dan committeeName terbaru di database.
  */
 export async function getActiveSession(): Promise<ActiveSessionUser | null> {
   const session = await getServerSession();
@@ -29,9 +29,10 @@ export async function getActiveSession(): Promise<ActiveSessionUser | null> {
       where: { id: session.userId },
       select: {
         id: true,
-        email: true,
+        username: true,
         name: true,
         role: true,
+        committeeName: true,
         isActive: true,
       },
     });
@@ -54,9 +55,10 @@ export async function getActiveSession(): Promise<ActiveSessionUser | null> {
 
   return {
     userId: user.id,
-    email: user.email,
+    username: user.username,
     name: user.name,
     role: user.role,
+    committeeName: user.committeeName,
     isActive: user.isActive,
   };
 }

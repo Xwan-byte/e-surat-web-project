@@ -7,9 +7,10 @@ import { sanitizeText } from "@/lib/sanitize";
 
 const createUserSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100),
-  email: z.string().trim().email("Format email tidak valid").max(120),
+  username: z.string().trim().min(3, "Username minimal 3 karakter").max(60),
   password: z.string().min(8, "Password minimal 8 karakter").max(100),
-  role: z.enum(["ADMIN", "USER"]).default("USER"),
+  role: z.enum(["ADMIN", "PANITIA", "USER"]).default("PANITIA"),
+  committeeName: z.string().trim().max(100).optional().nullable(),
   isActive: z.boolean().default(true),
 });
 
@@ -17,7 +18,7 @@ export async function GET() {
   const admin = await requireAdminSession();
   if (!admin) {
     return NextResponse.json(
-      { error: "Akses ditolak. Khusus Admin." },
+      { error: "Akses ditolak. Khusus Sekretaris Umum (Admin)." },
       { status: 403 }
     );
   }
@@ -28,8 +29,9 @@ export async function GET() {
       select: {
         id: true,
         name: true,
-        email: true,
+        username: true,
         role: true,
+        committeeName: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
@@ -53,7 +55,7 @@ export async function POST(request: Request) {
   const admin = await requireAdminSession();
   if (!admin) {
     return NextResponse.json(
-      { error: "Akses ditolak. Khusus Admin." },
+      { error: "Akses ditolak. Khusus Sekretaris Umum (Admin)." },
       { status: 403 }
     );
   }
@@ -69,12 +71,15 @@ export async function POST(request: Request) {
     }
 
     const name = sanitizeText(parsed.data.name);
-    const email = sanitizeText(parsed.data.email).toLowerCase();
+    const username = sanitizeText(parsed.data.username).toLowerCase();
+    const committeeName = parsed.data.committeeName
+      ? sanitizeText(parsed.data.committeeName).toUpperCase()
+      : null;
 
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({ where: { username } });
     if (existing) {
       return NextResponse.json(
-        { error: "Email tersebut sudah digunakan oleh akun lain." },
+        { error: "Username tersebut sudah digunakan oleh akun lain." },
         { status: 409 }
       );
     }
@@ -84,16 +89,18 @@ export async function POST(request: Request) {
     const user = await prisma.user.create({
       data: {
         name,
-        email,
+        username,
         passwordHash,
         role: parsed.data.role,
+        committeeName: parsed.data.role === "PANITIA" ? committeeName : null,
         isActive: parsed.data.isActive,
       },
       select: {
         id: true,
         name: true,
-        email: true,
+        username: true,
         role: true,
+        committeeName: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,

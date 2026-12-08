@@ -20,8 +20,9 @@ async function UsersLoader() {
     select: {
       id: true,
       name: true,
-      email: true,
+      username: true,
       role: true,
+      committeeName: true,
       isActive: true,
       createdAt: true,
       updatedAt: true,
@@ -34,8 +35,9 @@ async function UsersLoader() {
   const initialUsers: ManagedUserItem[] = rows.map((r) => ({
     id: r.id,
     name: r.name,
-    email: r.email,
+    username: r.username,
     role: r.role,
+    committeeName: r.committeeName,
     isActive: r.isActive,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),

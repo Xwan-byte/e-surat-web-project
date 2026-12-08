@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getActiveSession, requireAdminSession } from "@/lib/auth-server";
+import { getActiveSession } from "@/lib/auth-server";
 import {
   letterFormSchema,
   sanitizeLetterFormInput,
 } from "@/lib/letters/schemas";
 import { getSignatoriesAndLetterhead } from "@/lib/letters/server-data";
+import {
+  resolveEffectiveLetterhead,
+  resolveEffectiveSignatories,
+} from "@/lib/letters/content";
 
 export async function GET(
   _request: Request,
@@ -22,7 +26,7 @@ export async function GET(
     const letter = await prisma.letter.findUnique({
       where: { id },
       include: {
-        createdBy: { select: { name: true, email: true } },
+        createdBy: { select: { name: true, username: true, role: true } },
       },
     });
 
@@ -30,6 +34,16 @@ export async function GET(
       return NextResponse.json(
         { error: "Surat tidak ditemukan." },
         { status: 404 }
+      );
+    }
+
+    if (
+      (session.role !== "ADMIN" && letter.createdById !== session.userId) ||
+      (session.role === "ADMIN" && letter.scope !== "HIMAKOM")
+    ) {
+      return NextResponse.json(
+        { error: "Anda tidak memiliki izin mengakses surat ini." },
+        { status: 403 }
       );
     }
 
@@ -62,6 +76,16 @@ export async function PUT(
       );
     }
 
+    if (
+      (session.role !== "ADMIN" && existing.createdById !== session.userId) ||
+      (session.role === "ADMIN" && existing.scope !== "HIMAKOM")
+    ) {
+      return NextResponse.json(
+        { error: "Anda hanya dapat mengubah surat pada lingkup akun Anda." },
+        { status: 403 }
+      );
+    }
+
     const raw = await request.json();
     const parsed = letterFormSchema.safeParse(raw);
     if (!parsed.success) {
@@ -74,6 +98,7 @@ export async function PUT(
     }
 
     const clean = sanitizeLetterFormInput(parsed.data);
+    clean.scope = session.role === "ADMIN" ? "HIMAKOM" : "PANITIA";
 
     const duplicate = await prisma.letter.findFirst({
       where: {
@@ -91,11 +116,14 @@ export async function PUT(
       );
     }
 
-    const { signatories } = await getSignatoriesAndLetterhead();
+    const { signatories, letterhead } = await getSignatoriesAndLetterhead();
+    const effectiveSignatories = resolveEffectiveSignatories(signatories, clean);
+    const effectiveLetterhead = resolveEffectiveLetterhead(letterhead, clean);
 
     const updated = await prisma.letter.update({
       where: { id },
       data: {
+        scope: clean.scope,
         category: clean.category,
         letterNumber: clean.letterNumber,
         sequenceNumber: clean.sequenceNumber,
@@ -109,7 +137,10 @@ export async function PUT(
         activityTime: clean.activityTime,
         activityPlace: clean.activityPlace,
         payload: clean.payload as Prisma.InputJsonValue,
-        signatoriesSnapshot: signatories as unknown as Prisma.InputJsonValue,
+        signatoriesSnapshot:
+          effectiveSignatories as unknown as Prisma.InputJsonValue,
+        letterheadSnapshot:
+          effectiveLetterhead as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -127,12 +158,9 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const admin = await requireAdminSession();
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Akses ditolak. Hanya Admin yang dapat menghapus arsip surat." },
-      { status: 403 }
-    );
+  const session = await getActiveSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -142,6 +170,17 @@ export async function DELETE(
       return NextResponse.json(
         { error: "Surat tidak ditemukan." },
         { status: 404 }
+      );
+    }
+
+    // Pemisahan mutlak: Admin (Sekum) hapus arsip HIMAKOM; Sekretaris Panitia hapus suratnya sendiri
+    if (
+      (session.role !== "ADMIN" && existing.createdById !== session.userId) ||
+      (session.role === "ADMIN" && existing.scope !== "HIMAKOM")
+    ) {
+      return NextResponse.json(
+        { error: "Anda hanya dapat menghapus surat pada lingkup akun Anda." },
+        { status: 403 }
       );
     }
 

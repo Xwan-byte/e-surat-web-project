@@ -22,6 +22,19 @@ const updateSettingsSchema = z.object({
     organization: z.string().trim().min(2).max(150),
     email: z.string().trim().email("Format email kop surat tidak valid"),
     city: z.string().trim().min(2).max(80),
+    appLogoDataUrl: z
+      .string()
+      .max(600_000, "Ukuran file logo terlalu besar (maks. ~400KB)")
+      .refine(
+        (val) =>
+          val === "" ||
+          /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(
+            val
+          ),
+        "Format logo harus berupa gambar PNG, JPG, atau WebP"
+      )
+      .nullable()
+      .optional(),
   }),
 });
 
@@ -47,7 +60,10 @@ export async function PUT(request: Request) {
   const admin = await requireAdminSession();
   if (!admin) {
     return NextResponse.json(
-      { error: "Akses ditolak. Hanya Admin yang dapat mengubah pengaturan pejabat & kop surat." },
+      {
+        error:
+          "Akses ditolak. Hanya Sekretaris Umum (Admin) yang dapat mengubah pengaturan pejabat, kop surat, dan logo.",
+      },
       { status: 403 }
     );
   }
@@ -72,6 +88,11 @@ export async function PUT(request: Request) {
       ketua_prodi: 3,
       dekan_fsti: 4,
     };
+
+    const nextAppLogo =
+      letterhead.appLogoDataUrl === ""
+        ? null
+        : letterhead.appLogoDataUrl ?? undefined;
 
     await prisma.$transaction([
       ...signatories.map((sig) =>
@@ -103,6 +124,7 @@ export async function PUT(request: Request) {
           organization: sanitizeText(letterhead.organization).toUpperCase(),
           email: sanitizeText(letterhead.email),
           city: sanitizeText(letterhead.city),
+          ...(nextAppLogo !== undefined ? { appLogoDataUrl: nextAppLogo } : {}),
         },
         create: {
           id: "default",
@@ -112,6 +134,7 @@ export async function PUT(request: Request) {
           organization: sanitizeText(letterhead.organization).toUpperCase(),
           email: sanitizeText(letterhead.email),
           city: sanitizeText(letterhead.city),
+          appLogoDataUrl: nextAppLogo ?? null,
         },
       }),
     ]);

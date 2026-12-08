@@ -12,6 +12,10 @@ import {
   getNextSequenceNumber,
   getSignatoriesAndLetterhead,
 } from "@/lib/letters/server-data";
+import {
+  resolveEffectiveLetterhead,
+  resolveEffectiveSignatories,
+} from "@/lib/letters/content";
 
 export async function GET(request: Request) {
   const session = await getActiveSession();
@@ -25,6 +29,13 @@ export async function GET(request: Request) {
     const categoryParam = searchParams.get("category") || "";
 
     const where: Prisma.LetterWhereInput = {};
+
+    // Pemisahan mutlak: Sekretaris Umum hanya arsip HIMAKOM, Panitia hanya suratnya sendiri
+    if (session.role !== "ADMIN") {
+      where.createdById = session.userId;
+    } else {
+      where.scope = "HIMAKOM";
+    }
 
     if (categoryParam && categoryParam !== "all") {
       const catParsed = letterCategoryEnum.safeParse(categoryParam);
@@ -47,11 +58,14 @@ export async function GET(request: Request) {
         orderBy: { createdAt: "desc" },
         include: {
           createdBy: {
-            select: { name: true, email: true },
+            select: { name: true, username: true, role: true },
           },
         },
       }),
-      getNextSequenceNumber(),
+      getNextSequenceNumber(
+        session.role === "ADMIN" ? "HIMAKOM" : "PANITIA",
+        session.userId
+      ),
     ]);
 
     return NextResponse.json({ letters, nextSequenceNumber });
@@ -86,6 +100,9 @@ export async function POST(request: Request) {
 
     const clean = sanitizeLetterFormInput(parsed.data);
 
+    // Pemisahan mutlak lingkup surat berdasarkan peran akun
+    clean.scope = session.role === "ADMIN" ? "HIMAKOM" : "PANITIA";
+
     const existingNumber = await prisma.letter.findUnique({
       where: { letterNumber: clean.letterNumber },
     });
@@ -99,10 +116,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const { signatories } = await getSignatoriesAndLetterhead();
+    const { signatories, letterhead } = await getSignatoriesAndLetterhead();
+    const effectiveSignatories = resolveEffectiveSignatories(signatories, clean);
+    const effectiveLetterhead = resolveEffectiveLetterhead(letterhead, clean);
 
     const created = await prisma.letter.create({
       data: {
+        scope: clean.scope,
         category: clean.category,
         letterNumber: clean.letterNumber,
         sequenceNumber: clean.sequenceNumber,
@@ -116,7 +136,10 @@ export async function POST(request: Request) {
         activityTime: clean.activityTime,
         activityPlace: clean.activityPlace,
         payload: clean.payload as Prisma.InputJsonValue,
-        signatoriesSnapshot: signatories as unknown as Prisma.InputJsonValue,
+        signatoriesSnapshot:
+          effectiveSignatories as unknown as Prisma.InputJsonValue,
+        letterheadSnapshot:
+          effectiveLetterhead as unknown as Prisma.InputJsonValue,
         createdById: session.userId,
       },
     });

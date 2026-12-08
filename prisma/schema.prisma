@@ -13,17 +13,25 @@ enum LetterCategory {
   peminjaman_ruangan
   peminjaman_barang
   undangan
+  pencairan_dana
+}
+
+enum LetterScope {
+  HIMAKOM
+  PANITIA
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  role         String   @default("USER") // "ADMIN" | "USER"
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id            String   @id @default(cuid())
+  name          String
+  username      String   @unique
+  email         String?  @unique
+  passwordHash  String   @map("password_hash")
+  role          String   @default("PANITIA") // "ADMIN" (Sekretaris Umum) | "PANITIA" (Sekretaris Panitia) | "USER"
+  committeeName String?  @map("committee_name")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   letters Letter[]
 
@@ -44,41 +52,46 @@ model Signatory {
 }
 
 model LetterheadSetting {
-  id           String   @id @default("default")
-  university   String   @default("UNIVERSITAS AKPRIND INDONESIA")
-  faculty      String   @default("FAKULTAS SAINS DAN TEKNOLOGI INFORMASI")
-  department   String   @default("PROGRAM STUDI REKAYASA SISTEM KOMPUTER")
-  organization String   @default("HIMPUNAN MAHASISWA REKAYASA SISTEM KOMPUTER")
-  email        String   @default("himakom.akprind@gmail.com")
-  city         String   @default("Yogyakarta")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id             String   @id @default("default")
+  university     String   @default("UNIVERSITAS AKPRIND INDONESIA")
+  faculty        String   @default("FAKULTAS SAINS DAN TEKNOLOGI INFORMASI")
+  department     String   @default("PROGRAM STUDI REKAYASA SISTEM KOMPUTER")
+  organization   String   @default("HIMPUNAN MAHASISWA REKAYASA SISTEM KOMPUTER")
+  email          String   @default("himakom.akprind@gmail.com")
+  city           String   @default("Yogyakarta")
+  appLogoDataUrl String?  @map("app_logo_data_url")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@map("letterhead_settings")
 }
 
 model Letter {
-  id             String         @id @default(cuid())
-  category       LetterCategory
-  letterNumber   String         @unique @map("letter_number")
-  sequenceNumber Int            @map("sequence_number")
-  unitCode       String         @map("unit_code")
-  letterDate     DateTime       @map("letter_date")
-  attachment     String         @default("-")
-  subject        String
-  recipient      String
-  activityName   String         @map("activity_name")
-  activityDate   DateTime       @map("activity_date")
-  activityTime   String         @map("activity_time")
-  activityPlace  String         @map("activity_place")
-  payload        Json           @default("{}")
-  signatoriesSnapshot Json?     @map("signatories_snapshot")
-  createdById    String?        @map("created_by_id")
-  createdBy      User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
+  id                  String         @id @default(cuid())
+  scope               LetterScope    @default(HIMAKOM)
+  category            LetterCategory
+  letterNumber        String         @unique @map("letter_number")
+  sequenceNumber      Int            @map("sequence_number")
+  unitCode            String         @map("unit_code")
+  letterDate          DateTime       @map("letter_date")
+  attachment          String         @default("-")
+  subject             String
+  recipient           String
+  activityName        String         @map("activity_name")
+  activityDate        DateTime       @map("activity_date")
+  activityTime        String         @default("") @map("activity_time")
+  activityPlace       String         @default("") @map("activity_place")
+  payload             Json           @default("{}")
+  signatoriesSnapshot Json?          @map("signatories_snapshot")
+  letterheadSnapshot  Json?          @map("letterhead_snapshot")
+  createdById         String?        @map("created_by_id")
+  createdBy           User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
 
+  @@index([scope])
   @@index([category])
   @@index([letterDate])
   @@index([activityName])
+  @@index([createdById])
   @@map("letters")
 }

@@ -6,7 +6,7 @@ const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 
 export interface SessionUser {
   userId: string;
-  email: string;
+  username: string;
   name: string;
   role: string;
 }
@@ -29,7 +29,7 @@ function getSecretKey(): Uint8Array {
 export async function signSessionToken(user: SessionUser): Promise<string> {
   return new SignJWT({
     userId: user.userId,
-    email: user.email,
+    username: user.username,
     name: user.name,
     role: user.role,
   })
@@ -44,9 +44,15 @@ export async function verifySessionToken(
 ): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
+    const legacyUsername =
+      typeof payload.username === "string"
+        ? payload.username
+        : typeof payload.email === "string"
+        ? payload.email
+        : null;
     if (
       typeof payload.userId !== "string" ||
-      typeof payload.email !== "string" ||
+      !legacyUsername ||
       typeof payload.name !== "string" ||
       typeof payload.role !== "string"
     ) {
@@ -54,7 +60,7 @@ export async function verifySessionToken(
     }
     return {
       userId: payload.userId,
-      email: payload.email,
+      username: legacyUsername,
       name: payload.name,
       role: payload.role,
     };

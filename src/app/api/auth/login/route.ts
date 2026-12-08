@@ -6,7 +6,11 @@ import { getSessionCookieOptions, signSessionToken } from "@/lib/auth";
 import { sanitizeText } from "@/lib/sanitize";
 
 const loginSchema = z.object({
-  email: z.string().trim().email("Format email tidak valid"),
+  username: z
+    .string()
+    .trim()
+    .min(2, "Username wajib diisi")
+    .max(80, "Username terlalu panjang"),
   password: z.string().min(1, "Password wajib diisi"),
 });
 
@@ -24,16 +28,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const email = sanitizeText(parsed.data.email).toLowerCase();
+    const identifier = sanitizeText(parsed.data.username).toLowerCase();
     const password = parsed.data.password;
 
-    const user = await prisma.user.findUnique({
-      where: { email },
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [{ username: identifier }, { email: identifier }],
+      },
     });
 
     if (!user) {
       return NextResponse.json(
-        { error: "Email atau password salah." },
+        { error: "Username atau password salah." },
         { status: 401 }
       );
     }
@@ -41,7 +47,7 @@ export async function POST(request: Request) {
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
       return NextResponse.json(
-        { error: "Email atau password salah." },
+        { error: "Username atau password salah." },
         { status: 401 }
       );
     }
@@ -58,7 +64,7 @@ export async function POST(request: Request) {
 
     const token = await signSessionToken({
       userId: user.id,
-      email: user.email,
+      username: user.username,
       name: user.name,
       role: user.role,
     });
@@ -66,7 +72,7 @@ export async function POST(request: Request) {
     const response = NextResponse.json({
       user: {
         id: user.id,
-        email: user.email,
+        username: user.username,
         name: user.name,
         role: user.role,
       },

@@ -1,27 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
-  FileText,
   UserPlus,
   User,
-  Mail,
+  AtSign,
   Lock,
   Eye,
   EyeOff,
   Loader2,
   ArrowLeft,
   CheckCircle2,
+  Users,
 } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
+import { AppLogo } from "@/components/ui/app-logo";
 
 export default function RegisterPage() {
   const { toast } = useToast();
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [committeeName, setCommitteeName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -29,6 +31,16 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [registered, setRegistered] = useState(false);
+  const [appLogoDataUrl, setAppLogoDataUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/branding")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.appLogoDataUrl) setAppLogoDataUrl(data.appLogoDataUrl);
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,7 +56,13 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, confirmPassword }),
+        body: JSON.stringify({
+          name,
+          username,
+          committeeName,
+          password,
+          confirmPassword,
+        }),
       });
 
       const data = await res.json();
@@ -60,8 +78,9 @@ export default function RegisterPage() {
 
       setRegistered(true);
       toast({
-        title: "Pendaftaran terkirim",
-        description: "Akun Anda menunggu aktivasi oleh Admin.",
+        title: "Pendaftaran berhasil",
+        description:
+          "Akun Sekretaris Panitia sudah aktif dan dapat langsung digunakan login.",
         type: "success",
       });
     } catch {
@@ -85,14 +104,12 @@ export default function RegisterPage() {
         className="mx-auto w-full max-w-md"
       >
         <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#9A7B3E]/40 bg-[#232F3E] text-[#D8BE83] shadow-xs">
-            <FileText className="h-7 w-7" />
-          </div>
+          <AppLogo logoDataUrl={appLogoDataUrl} size="lg" />
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#24201B]">
             E-Surat HIMAKOM
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-[#6B6257]">
-            Pendaftaran Akun Pengurus Organisasi
+            Pendaftaran Akun Sekretaris Panitia
           </p>
         </div>
 
@@ -108,9 +125,11 @@ export default function RegisterPage() {
                   Pendaftaran Berhasil
                 </h2>
                 <p className="text-sm leading-relaxed text-[#574F46]">
-                  Akun dengan email <strong>{email}</strong> telah terdaftar
-                  sebagai <strong>Pengurus (User Biasa)</strong> dan saat ini
-                  menunggu persetujuan serta aktivasi dari <strong>Admin</strong>.
+                  Akun <strong>Sekretaris Panitia</strong> untuk{" "}
+                  <strong>{committeeName.toUpperCase()}</strong> dengan username{" "}
+                  <strong>{username.toLowerCase()}</strong> telah terdaftar dan{" "}
+                  <strong>langsung aktif</strong>. Anda dapat langsung masuk
+                  menggunakan username dan password tersebut.
                 </p>
                 <div className="pt-2">
                   <Link
@@ -118,7 +137,7 @@ export default function RegisterPage() {
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#232F3E] px-4 py-2.5 text-sm font-semibold text-[#FCFBF8] transition-colors hover:bg-[#19222E]"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    Kembali ke Halaman Login
+                    Masuk ke Halaman Login
                   </Link>
                 </div>
               </div>
@@ -130,10 +149,10 @@ export default function RegisterPage() {
                   </div>
                   <div>
                     <h2 className="font-display text-base font-bold text-[#24201B]">
-                      Daftar Akun Baru
+                      Daftar Sekretaris Panitia
                     </h2>
                     <p className="text-xs text-[#6B6257]">
-                      Akun baru memerlukan aktivasi Admin sebelum digunakan
+                      Akun langsung aktif dan siap digunakan login
                     </p>
                   </div>
                 </div>
@@ -168,20 +187,43 @@ export default function RegisterPage() {
 
                   <div>
                     <label
-                      htmlFor="email"
+                      htmlFor="committeeName"
                       className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#574F46]"
                     >
-                      Email Pengurus
+                      Nama Kepanitiaan (Mis. PANITIA MAKRAB)
                     </label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C8275]" />
+                      <Users className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C8275]" />
                       <input
-                        id="email"
-                        type="email"
+                        id="committeeName"
+                        type="text"
                         required
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        minLength={2}
+                        value={committeeName}
+                        onChange={(e) => setCommitteeName(e.target.value)}
+                        className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] py-2.5 pr-4 pl-10 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E] focus:bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="username"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#574F46]"
+                    >
+                      Username (Untuk Login)
+                    </label>
+                    <div className="relative">
+                      <AtSign className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C8275]" />
+                      <input
+                        id="username"
+                        type="text"
+                        required
+                        minLength={3}
+                        autoComplete="username"
+                        placeholder="Contoh: panitia_makrab"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
                         className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] py-2.5 pr-4 pl-10 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E] focus:bg-white"
                       />
                     </div>

@@ -9,7 +9,11 @@ export async function GET() {
   }
 
   try {
-    const nextSequenceNumber = await getNextSequenceNumber();
+    const scope = session.role === "ADMIN" ? "HIMAKOM" : "PANITIA";
+    const nextSequenceNumber = await getNextSequenceNumber(
+      scope,
+      session.userId
+    );
     return NextResponse.json({ nextSequenceNumber });
   } catch (error) {
     console.error("GET /api/letters/next-number error:", error);

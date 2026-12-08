@@ -30,8 +30,9 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 export interface ManagedUserItem {
   id: string;
   name: string;
-  email: string;
+  username: string;
   role: string;
+  committeeName?: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -40,9 +41,17 @@ export interface ManagedUserItem {
   };
 }
 
+type UserRoleOption = "ADMIN" | "PANITIA" | "USER";
+
 interface UserManagementClientProps {
   initialUsers: ManagedUserItem[];
   currentAdminId: string;
+}
+
+function getRoleDisplay(role: string) {
+  if (role === "ADMIN") return "Sekretaris Umum";
+  if (role === "PANITIA") return "Sekretaris Panitia";
+  return "User Biasa";
 }
 
 export function UserManagementClient({
@@ -53,7 +62,7 @@ export function UserManagementClient({
 
   const [users, setUsers] = useState<ManagedUserItem[]>(initialUsers);
   const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"ALL" | "ADMIN" | "USER">("ALL");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | UserRoleOption>("ALL");
   const [statusFilter, setStatusFilter] = useState<
     "ALL" | "ACTIVE" | "INACTIVE"
   >("ALL");
@@ -61,9 +70,10 @@ export function UserManagementClient({
   // Create Modal
   const [createOpen, setCreateOpen] = useState(false);
   const [createName, setCreateName] = useState("");
-  const [createEmail, setCreateEmail] = useState("");
+  const [createUsername, setCreateUsername] = useState("");
   const [createPassword, setCreatePassword] = useState("");
-  const [createRole, setCreateRole] = useState<"USER" | "ADMIN">("USER");
+  const [createRole, setCreateRole] = useState<UserRoleOption>("PANITIA");
+  const [createCommittee, setCreateCommittee] = useState("");
   const [createActive, setCreateActive] = useState(true);
   const [showCreatePw, setShowCreatePw] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -71,8 +81,9 @@ export function UserManagementClient({
   // Edit Modal
   const [editTarget, setEditTarget] = useState<ManagedUserItem | null>(null);
   const [editName, setEditName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
-  const [editRole, setEditRole] = useState<"USER" | "ADMIN">("USER");
+  const [editUsername, setEditUsername] = useState("");
+  const [editRole, setEditRole] = useState<UserRoleOption>("PANITIA");
+  const [editCommittee, setEditCommittee] = useState("");
   const [editActive, setEditActive] = useState(true);
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -92,11 +103,11 @@ export function UserManagementClient({
   const stats = useMemo(() => {
     const total = users.length;
     const admins = users.filter((u) => u.role === "ADMIN").length;
-    const activeUsers = users.filter(
-      (u) => u.role === "USER" && u.isActive
+    const activeCommittee = users.filter(
+      (u) => u.role !== "ADMIN" && u.isActive
     ).length;
     const pendingOrSuspended = users.filter((u) => !u.isActive).length;
-    return { total, admins, activeUsers, pendingOrSuspended };
+    return { total, admins, activeCommittee, pendingOrSuspended };
   }, [users]);
 
   const filteredUsers = useMemo(() => {
@@ -107,7 +118,9 @@ export function UserManagementClient({
       if (statusFilter === "INACTIVE" && u.isActive) return false;
       if (!q) return true;
       return (
-        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+        u.name.toLowerCase().includes(q) ||
+        u.username.toLowerCase().includes(q) ||
+        (u.committeeName || "").toLowerCase().includes(q)
       );
     });
   }, [users, searchQuery, roleFilter, statusFilter]);
@@ -121,9 +134,10 @@ export function UserManagementClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: createName,
-          email: createEmail,
+          username: createUsername,
           password: createPassword,
           role: createRole,
+          committeeName: createRole === "PANITIA" ? createCommittee : null,
           isActive: createActive,
         }),
       });
@@ -140,13 +154,14 @@ export function UserManagementClient({
       setUsers((prev) => [data.user, ...prev]);
       setCreateOpen(false);
       setCreateName("");
-      setCreateEmail("");
+      setCreateUsername("");
       setCreatePassword("");
-      setCreateRole("USER");
+      setCreateRole("PANITIA");
+      setCreateCommittee("");
       setCreateActive(true);
       toast({
         title: "Akun berhasil ditambahkan",
-        description: `${data.user.name} (${data.user.role}) telah didaftarkan.`,
+        description: `${data.user.name} (${getRoleDisplay(data.user.role)}) telah didaftarkan.`,
         type: "success",
       });
     } catch {
@@ -163,8 +178,11 @@ export function UserManagementClient({
   function openEditModal(u: ManagedUserItem) {
     setEditTarget(u);
     setEditName(u.name);
-    setEditEmail(u.email);
-    setEditRole(u.role === "ADMIN" ? "ADMIN" : "USER");
+    setEditUsername(u.username);
+    setEditRole(
+      u.role === "ADMIN" ? "ADMIN" : u.role === "PANITIA" ? "PANITIA" : "USER"
+    );
+    setEditCommittee(u.committeeName || "");
     setEditActive(u.isActive);
   }
 
@@ -178,8 +196,9 @@ export function UserManagementClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: editName,
-          email: editEmail,
+          username: editUsername,
           role: editRole,
+          committeeName: editRole === "PANITIA" ? editCommittee : null,
           isActive: editActive,
         }),
       });
@@ -308,7 +327,7 @@ export function UserManagementClient({
       setUsers((prev) => prev.filter((item) => item.id !== deleteTarget.id));
       toast({
         title: "Akun dihapus",
-        description: `Akun ${deleteTarget.email} telah dihapus. Arsip surat tetap aman.`,
+        description: `Akun ${deleteTarget.username} telah dihapus. Arsip surat tetap aman.`,
         type: "success",
       });
     } catch {
@@ -332,12 +351,12 @@ export function UserManagementClient({
       <div className="flex flex-col justify-between gap-4 border-b border-[#DDD5C7] pb-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#24201B]">
-            Manajemen Akun & Hak Akses
+            Manajemen Akun & Sekretaris Panitia
           </h1>
           <p className="mt-1 text-sm text-[#6B6257]">
-            Kontrol penuh Admin untuk mendaftarkan pengurus baru, menyetujui
-            pendaftaran, mengubah peran, mereset password, atau menonaktifkan
-            akun user biasa.
+            Kontrol penuh Sekretaris Umum untuk membuatkan akun Sekretaris
+            Panitia, menyetujui pendaftaran mandiri, mereset password, atau
+            menonaktifkan akun.
           </p>
         </div>
 
@@ -370,7 +389,7 @@ export function UserManagementClient({
         <MotionCard className="rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6257]">
-              Admin (Hak Tinggi)
+              Sekretaris Umum
             </span>
             <Shield className="h-4 w-4 text-[#7A6030]" />
           </div>
@@ -382,12 +401,12 @@ export function UserManagementClient({
         <MotionCard className="rounded-xl border border-[#D9D1C3] bg-[#FCFBF8] p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6257]">
-              User Aktif
+              Panitia / User Aktif
             </span>
             <CheckCircle2 className="h-4 w-4 text-[#2E6240]" />
           </div>
           <p className="font-display mt-2 text-2xl font-bold text-[#24201B]">
-            {stats.activeUsers}
+            {stats.activeCommittee}
           </p>
         </MotionCard>
 
@@ -412,7 +431,7 @@ export function UserManagementClient({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari berdasarkan nama atau email akun..."
+            placeholder="Cari berdasarkan nama, username, atau kepanitiaan..."
             className="w-full rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] py-2 pr-4 pl-10 text-sm text-[#24201B] outline-none transition-colors focus:border-[#232F3E] focus:bg-white"
           />
         </div>
@@ -421,12 +440,13 @@ export function UserManagementClient({
           <select
             value={roleFilter}
             onChange={(e) =>
-              setRoleFilter(e.target.value as "ALL" | "ADMIN" | "USER")
+              setRoleFilter(e.target.value as "ALL" | UserRoleOption)
             }
             className="rounded-lg border border-[#D9D1C3] bg-[#F8F5EE] px-3 py-2 text-sm text-[#24201B] outline-none focus:border-[#232F3E]"
           >
             <option value="ALL">Semua Peran</option>
-            <option value="ADMIN">Admin (Hak Tinggi)</option>
+            <option value="ADMIN">Sekretaris Umum (Admin)</option>
+            <option value="PANITIA">Sekretaris Panitia</option>
             <option value="USER">User Biasa</option>
           </select>
 
@@ -451,7 +471,7 @@ export function UserManagementClient({
             <thead>
               <tr className="border-b border-[#DDD5C7] bg-[#F5F1E8] text-xs font-semibold uppercase tracking-wider text-[#574F46]">
                 <th className="px-5 py-3.5">Pengguna</th>
-                <th className="px-5 py-3.5">Peran</th>
+                <th className="px-5 py-3.5">Peran & Kepanitiaan</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5">Arsip Surat</th>
                 <th className="px-5 py-3.5 text-right">Kontrol Admin</th>
@@ -490,7 +510,7 @@ export function UserManagementClient({
                           )}
                         </div>
                         <p className="mt-0.5 text-xs text-[#6B6257]">
-                          {u.email}
+                          @{u.username}
                         </p>
                       </td>
 
@@ -507,8 +527,13 @@ export function UserManagementClient({
                           ) : (
                             <UserIcon className="h-3 w-3" />
                           )}
-                          {isAdminRole ? "Admin" : "User Biasa"}
+                          {getRoleDisplay(u.role)}
                         </span>
+                        {u.committeeName && (
+                          <p className="mt-1 text-xs font-medium text-[#5C1D24]">
+                            {u.committeeName}
+                          </p>
+                        )}
                       </td>
 
                       <td className="px-5 py-4 align-top">
@@ -538,13 +563,6 @@ export function UserManagementClient({
                                 ? "border-[#DFC0C4] bg-[#FAF0F1] text-[#7D212B] hover:bg-[#F4E1E4]"
                                 : "border-[#B9D1C0] bg-[#EDF4EE] text-[#264A32] hover:bg-[#DFECE1]"
                             }`}
-                            title={
-                              isSelf
-                                ? "Tidak dapat menonaktifkan akun sendiri"
-                                : u.isActive
-                                ? "Nonaktifkan Akun"
-                                : "Aktifkan Akun"
-                            }
                           >
                             {isToggling ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -583,11 +601,7 @@ export function UserManagementClient({
                             disabled={isSelf}
                             onClick={() => setDeleteTarget(u)}
                             className="inline-flex items-center rounded-lg p-1.5 text-[#8C8275] transition-colors hover:bg-[#FAF0F1] hover:text-[#7D212B] disabled:cursor-not-allowed disabled:opacity-35"
-                            title={
-                              isSelf
-                                ? "Tidak dapat menghapus akun sendiri"
-                                : "Hapus Akun"
-                            }
+                            title="Hapus Akun"
                             aria-label="Hapus Akun"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -641,13 +655,15 @@ export function UserManagementClient({
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#574F46]">
-                  Email
+                  Username (Untuk Login)
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={createEmail}
-                  onChange={(e) => setCreateEmail(e.target.value)}
+                  minLength={3}
+                  placeholder="Contoh: panitia_makrab"
+                  value={createUsername}
+                  onChange={(e) => setCreateUsername(e.target.value)}
                   className={inputClass}
                 />
               </div>
@@ -687,12 +703,13 @@ export function UserManagementClient({
                   <select
                     value={createRole}
                     onChange={(e) =>
-                      setCreateRole(e.target.value as "USER" | "ADMIN")
+                      setCreateRole(e.target.value as UserRoleOption)
                     }
                     className={inputClass}
                   >
+                    <option value="PANITIA">Sekretaris Panitia</option>
+                    <option value="ADMIN">Sekretaris Umum (Admin)</option>
                     <option value="USER">User Biasa</option>
-                    <option value="ADMIN">Admin (Hak Tinggi)</option>
                   </select>
                 </div>
 
@@ -712,6 +729,21 @@ export function UserManagementClient({
                   </select>
                 </div>
               </div>
+
+              {createRole === "PANITIA" && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#574F46]">
+                    Nama Kepanitiaan (Mis. PANITIA MAKRAB)
+                  </label>
+                  <input
+                    type="text"
+                    value={createCommittee}
+                    onChange={(e) => setCreateCommittee(e.target.value)}
+                    placeholder="PANITIA MAKRAB"
+                    className={inputClass}
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 border-t border-[#EAE3D6] pt-4">
                 <button
@@ -773,13 +805,14 @@ export function UserManagementClient({
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#574F46]">
-                  Email
+                  Username (Untuk Login)
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={editEmail}
-                  onChange={(e) => setEditEmail(e.target.value)}
+                  minLength={3}
+                  value={editUsername}
+                  onChange={(e) => setEditUsername(e.target.value)}
                   className={inputClass}
                 />
               </div>
@@ -793,12 +826,13 @@ export function UserManagementClient({
                     disabled={editTarget.id === currentAdminId}
                     value={editRole}
                     onChange={(e) =>
-                      setEditRole(e.target.value as "USER" | "ADMIN")
+                      setEditRole(e.target.value as UserRoleOption)
                     }
                     className={`${inputClass} disabled:opacity-60`}
                   >
+                    <option value="PANITIA">Sekretaris Panitia</option>
+                    <option value="ADMIN">Sekretaris Umum (Admin)</option>
                     <option value="USER">User Biasa</option>
-                    <option value="ADMIN">Admin (Hak Tinggi)</option>
                   </select>
                 </div>
 
@@ -819,6 +853,21 @@ export function UserManagementClient({
                   </select>
                 </div>
               </div>
+
+              {editRole === "PANITIA" && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#574F46]">
+                    Nama Kepanitiaan
+                  </label>
+                  <input
+                    type="text"
+                    value={editCommittee}
+                    onChange={(e) => setEditCommittee(e.target.value)}
+                    placeholder="PANITIA MAKRAB"
+                    className={inputClass}
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-2 border-t border-[#EAE3D6] pt-4">
                 <button
@@ -858,7 +907,7 @@ export function UserManagementClient({
                   Reset Password Akun
                 </h3>
                 <p className="text-xs text-[#6B6257]">
-                  {resetTarget.name} ({resetTarget.email})
+                  {resetTarget.name} (@{resetTarget.username})
                 </p>
               </div>
               <button
@@ -926,7 +975,7 @@ export function UserManagementClient({
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Hapus Akun Pengguna?"
-        description={`Akun "${deleteTarget?.name}" (${deleteTarget?.email}) akan dihapus permanen. Surat yang pernah dibuat oleh akun ini tetap aman tersimpan di arsip.`}
+        description={`Akun "${deleteTarget?.name}" (@${deleteTarget?.username}) akan dihapus permanen. Surat yang pernah dibuat oleh akun ini tetap aman tersimpan di arsip.`}
         confirmLabel="Ya, Hapus Akun"
         cancelLabel="Batal"
         variant="danger"
