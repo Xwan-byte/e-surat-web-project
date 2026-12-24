@@ -8,9 +8,15 @@ async function main() {
     process.env.SEED_ADMIN_USERNAME || "admin"
   ).toLowerCase();
   const adminEmail =
-    process.env.SEED_ADMIN_EMAIL || "admin@himakom.akprind.ac.id";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "Himakom2026!";
+    process.env.SEED_ADMIN_EMAIL || `${adminUsername}@example.com`;
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
   const adminName = process.env.SEED_ADMIN_NAME || "Sekretaris Umum HIMAKOM";
+
+  if (!adminPassword || adminPassword.length < 8) {
+    throw new Error(
+      "SEED_ADMIN_PASSWORD wajib diatur pada environment variable (.env) dengan minimal 8 karakter sebelum menjalankan seed."
+    );
+  }
 
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
@@ -37,33 +43,33 @@ async function main() {
     {
       roleKey: "ketua_himakom",
       title: "Ketua HIMAKOM",
-      name: "Imanuel Calvin Setyawan",
+      name: "Nama Ketua HIMAKOM",
       idLabel: "NIM",
-      idNumber: "231.07.7009",
+      idNumber: "000.00.0001",
       sortOrder: 1,
     },
     {
       roleKey: "sekretaris",
       title: "Sekretaris",
-      name: "Adi Kurniawan",
+      name: "Nama Sekretaris",
       idLabel: "NIM",
-      idNumber: "231.07.7004",
+      idNumber: "000.00.0002",
       sortOrder: 2,
     },
     {
       roleKey: "ketua_prodi",
       title: "Ketua Program Studi\nRekayasa Sistem Komputer",
-      name: "Joko Triyono, S.Kom., M.Cs.",
+      name: "Nama Ketua Program Studi",
       idLabel: "NIK",
-      idNumber: "89.0867.395.E",
+      idNumber: "00.0000.000.A",
       sortOrder: 3,
     },
     {
       roleKey: "dekan_fsti",
       title: "Dekan Fakultas\nSains dan Teknologi Informasi",
-      name: "Dr. Ir. Amir Hamzah, M.T.",
+      name: "Nama Dekan FSTI",
       idLabel: "NIK",
-      idNumber: "87.0563.319.E",
+      idNumber: "00.0000.000.B",
       sortOrder: 4,
     },
   ];

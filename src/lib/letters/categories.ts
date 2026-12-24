@@ -42,9 +42,9 @@ export const LETTER_CATEGORY_REGISTRY: Record<
     defaultSubject: "Permohonan Izin Kegiatan",
     subjectEditable: true,
     defaultRecipient:
-      "Prof. Dr. Anak Agung Putu Susastriawan, S.T., M.Tech.\nWakil Rektor I Universitas AKPRIND Indonesia",
+      "Wakil Rektor I\nUniversitas AKPRIND Indonesia",
     recipientPlaceholder:
-      "Prof. Dr. Anak Agung Putu Susastriawan, S.T., M.Tech.\nWakil Rektor I Universitas AKPRIND Indonesia",
+      "Nama Pejabat / Pimpinan\nUniversitas AKPRIND Indonesia",
     activityTimePlaceholder: "16.30-21.00 WIB",
     activityPlacePlaceholder: "Auditorium Universitas AKPRIND Indonesia",
     hasAttachmentPage: false,
@@ -105,9 +105,9 @@ export const LETTER_CATEGORY_REGISTRY: Record<
     defaultSubject: "Undangan",
     subjectEditable: true,
     defaultRecipient:
-      "Joko Triyono, S.Kom., M.Cs.\nKetua Program Studi Rekayasa Sistem Komputer\nUniversitas AKPRIND Indonesia",
+      "Ketua Program Studi Rekayasa Sistem Komputer\nUniversitas AKPRIND Indonesia",
     recipientPlaceholder:
-      "Joko Triyono, S.Kom., M.Cs.\nKetua Program Studi Rekayasa Sistem Komputer\nUniversitas AKPRIND Indonesia",
+      "Nama Penerima\nKetua Program Studi Rekayasa Sistem Komputer\nUniversitas AKPRIND Indonesia",
     activityTimePlaceholder: "16.00 WIB s/d Selesai",
     activityPlacePlaceholder: "Ruang Rapat FSTI Universitas AKPRIND Indonesia",
     hasAttachmentPage: false,
@@ -248,10 +248,10 @@ export function createDefaultLetterForm(
       committeeOverrides:
         scope === "PANITIA"
           ? {
-              ketuaPanitiaName: "Ragheskya Allisha Firnanda",
-              ketuaPanitiaNim: "251.07.7003",
-              sekretarisPanitiaName: "Adi Kurniawan",
-              sekretarisPanitiaNim: "231.07.7004",
+              ketuaPanitiaName: "Nama Ketua Panitia",
+              ketuaPanitiaNim: "000.00.0003",
+              sekretarisPanitiaName: "Nama Sekretaris Panitia",
+              sekretarisPanitiaNim: "000.00.0004",
             }
           : undefined,
       ...(category === "peminjaman_ruangan"
